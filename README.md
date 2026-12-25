@@ -1,1 +1,16 @@
-# rssi-frame
+# Pilotage RSSI — Normes & méthodologies
+
+Centre de pilotage cybersécurité & conformité : COBIT, ISO 27001/27002/27005, ISO 9001, CAPM, PRINCE2, EBIOS RM, MITRE ATT&CK, DPO, RGPD, NIST CSF 2.0, NIS2, et les référentiels ANSSI (Hygiène informatique, SecNumCloud, gestion de crise cyber), accompagnés de 7 fiches réflexes incident, d'un suivi d'avancement, d'un tableau de correspondance inter-référentiels et d'un export/impression par fiche.
+
+## Ouvrir le site
+
+**En ligne (toujours à jour, nécessite une connexion) :**
+👉 https://cabaaji.github.io/rssi-site/
+*(à activer une fois : Settings → Pages → Deploy from a branch → `main` / `/ (root)`. Nécessite un dépôt public, ou un plan GitHub payant si le dépôt reste privé.)*
+
+**Hors-ligne (sans connexion internet) :**
+1. Clique sur [`index.html`](./index.html) dans ce dépôt.
+2. Clique sur le bouton **⬇ (Download raw file)** en haut à droite du fichier.
+3. Double-clique sur le fichier téléchargé : il s'ouvre directement dans ton navigateur, sans serveur ni connexion internet nécessaire.
+
+> Le site est un fichier HTML unique et autonome (pas de backend, pas de build). Seules les polices (Google Fonts) ont besoin d'internet pour se charger — sans connexion, le site utilise simplement une police de secours, tout le reste (contenu, suivi d'avancement, jalons, tableau de correspondance) fonctionne normalement, les données étant conservées localement dans le navigateur.

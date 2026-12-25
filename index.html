@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilotage RSSI — Normes &amp; Méthodologies</title>
+<meta name="claude:search" content="Tableau de bord RSSI pour piloter les normes et méthodologies de cybersécurité, gouvernance et conformité (ISO 27001/27002/27005/9001, COBIT, EBIOS RM, MITRE ATT&CK, NIST CSF 2.0, NIS2, RGPD, DPO, PRINCE2, CAPM). Bande latérale de navigation vers des fiches détaillées avec schéma, objectifs, étapes de mise en œuvre et points de vigilance. Ressemble à un centre de pilotage ou cockpit de conformité.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== Design tokens =====================
+   Deliberate single dark theme ("cockpit de pilotage" cybersécurité).
+   Layout: bande latérale fixe (nav) + zone de contenu scrollable (hash routing). */
+:root{
+  --font-display:'IBM Plex Mono',ui-monospace,monospace;
+  --font-body:'IBM Plex Sans',system-ui,sans-serif;
+
+  --bg:#0a0e17;
+  --surface:#121a2b;
+  --surface-2:#182239;
+  --surface-3:#1e2a45;
+  --border:#283456;
+  --border-soft:#1c2740;
+
+  --text:#e7ecf6;
+  --text-dim:#a7b2cc;
+  --text-faint:#6c7796;
+
+  --accent:#4fb3c9;
+  --accent-soft:#1d3b44;
+  --accent-2:#8d85d6;
+  --accent-2-soft:#2a2650;
+
+  --ok:#4fae7d;
+  --ok-soft:#163327;
+  --warn:#d9a441;
+  --warn-soft:#3a2c12;
+  --crit:#d66464;
+  --crit-soft:#3a1c1c;
+
+  --radius:10px;
+  --radius-lg:16px;
+  color-scheme: dark;
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body{
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(79,179,201,0.08), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(141,133,214,0.06), transparent 45%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;margin:0;letter-spacing:-0.01em;text-wrap:balance;}
+p{margin:0;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;}
+::selection{background:var(--accent-soft);color:var(--text);}
+.scrollbar{scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.scrollbar::-webkit-scrollbar{width:8px;height:8px;}
+.scrollbar::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+
+/* ===================== App shell ===================== */
+#app{display:flex;min-height:100vh;}
+
+/* ---- Sidebar ---- */
+#sidebar{
+  width:296px;
+  flex:none;
+  background:var(--surface);
+  border-right:1px solid var(--border-soft);
+  display:flex;
+  flex-direction:column;
+  position:sticky;
+  top:0;
+  height:100vh;
+  overflow-y:auto;
+}
+.brand{
+  padding:22px 20px 16px;
+  border-bottom:1px solid var(--border-soft);
+}
+.brand-mark{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-display);font-size:13px;letter-spacing:0.06em;color:var(--accent);
+  text-transform:uppercase;
+}
+.brand-mark svg{flex:none;}
+.brand-title{margin-top:8px;font-size:16px;color:var(--text);}
+.brand-sub{margin-top:4px;font-size:12.5px;color:var(--text-faint);}
+
+.search-wrap{padding:14px 16px;border-bottom:1px solid var(--border-soft);}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:8px 10px;
+}
+.search-box svg{flex:none;color:var(--text-faint);}
+.search-box input{
+  background:none;border:none;outline:none;color:var(--text);
+  font-family:var(--font-body);font-size:13px;width:100%;
+}
+.search-box input::placeholder{color:var(--text-faint);}
+
+nav#nav{padding:10px 10px 18px;flex:1;}
+.nav-home{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:var(--radius);
+  font-size:13.5px;font-weight:600;color:var(--text-dim);
+  margin-bottom:12px;cursor:pointer;border:1px solid transparent;
+}
+.nav-home:hover{background:var(--surface-2);}
+.nav-home.active{background:var(--accent-soft);color:var(--accent);border-color:var(--border);}
+.nav-home svg{flex:none;}
+
+.nav-group{margin-bottom:4px;}
+.nav-group-label{
+  font-family:var(--font-display);font-size:10.5px;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--text-faint);
+  padding:14px 12px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:var(--radius);
+  font-size:13.5px;color:var(--text-dim);cursor:pointer;
+  border:1px solid transparent;
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--surface-3);color:var(--text);border-color:var(--border);}
+.nav-item.active .nav-dot{background:var(--accent);}
+.nav-dot{width:7px;height:7px;border-radius:2px;flex:none;background:var(--border);}
+.nav-item-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.nav-item-acr{font-family:var(--font-display);font-size:10.5px;color:var(--text-faint);flex:none;}
+.nav-item.hidden{display:none;}
+
+.nav-footer{
+  margin-top:auto;padding:14px 16px 18px;border-top:1px solid var(--border-soft);
+  font-size:11.5px;color:var(--text-faint);line-height:1.5;
+}
+
+/* ---- Main content ---- */
+#main{flex:1;min-width:0;padding:36px 44px 80px;max-width:1180px;}
+.view{display:none;}
+.view.active{display:block;}
+
+.crumb{
+  display:flex;align-items:center;gap:8px;
+  font-size:12.5px;color:var(--text-faint);margin-bottom:18px;
+}
+.crumb a{color:var(--accent);cursor:pointer;}
+.crumb a:hover{text-decoration:underline;}
+
+.page-head{margin-bottom:28px;}
+.page-kicker{font-family:var(--font-display);font-size:11.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.page-title{font-size:30px;}
+.page-lede{margin-top:10px;color:var(--text-dim);font-size:15px;max-width:68ch;}
+
+/* ---- Stat strip (dashboard) ---- */
+.stat-strip{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 30px;}
+.stat-chip{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:999px;
+  padding:7px 14px;font-size:12.5px;color:var(--text-dim);display:flex;align-items:center;gap:8px;
+}
+.stat-chip b{color:var(--text);font-family:var(--font-display);font-weight:600;}
+.stat-chip .sw{width:8px;height:8px;border-radius:2px;}
+
+/* ---- Cards grid ---- */
+.section-block{margin-bottom:34px;}
+.section-title{
+  font-family:var(--font-display);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:14px;display:flex;align-items:center;gap:10px;
+}
+.section-title .sw{width:9px;height:9px;border-radius:2px;}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;}
+
+.card{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+  padding:18px 18px 16px;cursor:pointer;transition:border-color .15s, transform .15s;
+  display:flex;flex-direction:column;gap:10px;
+}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.card-acr{font-family:var(--font-display);font-size:19px;color:var(--text);}
+.card-chip{
+  font-size:10.5px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.04em;
+  padding:3px 8px;border-radius:999px;white-space:nowrap;
+}
+.card-name{font-size:12.5px;color:var(--text-dim);margin-top:-6px;}
+.card-util{font-size:13px;color:var(--text-dim);flex:1;}
+.card-cta{font-size:12.5px;color:var(--accent);display:flex;align-items:center;gap:6px;margin-top:4px;}
+
+/* ---- Suggestion cards ---- */
+.sugg-card{
+  background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius-lg);
+  padding:18px;display:flex;flex-direction:column;gap:8px;
+}
+.sugg-name{font-family:var(--font-display);font-size:14.5px;color:var(--text);}
+.sugg-why{font-size:12.5px;color:var(--accent-2);}
+.sugg-desc{font-size:13px;color:var(--text-dim);}
+
+/* ---- Detail sections ---- */
+.detail-grid{display:grid;grid-template-columns:1fr;gap:26px;}
+.block{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+  padding:22px 24px;
+}
+.block h3{font-size:14px;letter-spacing:0.03em;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:9px;}
+.block h3 .ic{color:var(--accent);flex:none;}
+.block-desc{color:var(--text-dim);font-size:14px;max-width:72ch;}
+
+.obj-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
+.obj-item{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface-2);border:1px solid var(--border-soft);border-radius:var(--radius);
+  padding:11px 13px;font-size:13px;color:var(--text-dim);
+}
+.obj-item .ic{color:var(--accent);flex:none;margin-top:1px;}
+
+.steps{list-style:none;margin:0;padding:0;counter-reset:step;display:flex;flex-direction:column;}
+.steps li{
+  counter-increment:step;position:relative;padding:0 0 20px 38px;
+  font-size:13.5px;color:var(--text-dim);
+}
+.steps li::before{
+  content:counter(step);
+  position:absolute;left:0;top:0;width:24px;height:24px;border-radius:7px;
+  background:var(--accent-soft);color:var(--accent);
+  font-family:var(--font-display);font-size:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.steps li::after{
+  content:'';position:absolute;left:11.5px;top:26px;bottom:2px;width:1px;background:var(--border);
+}
+.steps li:last-child::after{display:none;}
+.steps li b{color:var(--text);font-weight:600;}
+
+.vigi-list{display:flex;flex-direction:column;gap:10px;}
+.vigi-item{
+  display:flex;gap:10px;align-items:flex-start;
+  background:var(--warn-soft);border:1px solid #4a3a1a;border-radius:var(--radius);
+  padding:11px 13px;font-size:13.5px;color:#f0d9a8;
+}
+.vigi-item .ic{color:var(--warn);flex:none;margin-top:1px;}
+
+/* ---- Diagram ---- */
+.diagram-wrap{overflow-x:auto;padding-bottom:4px;}
+.diagram-flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;row-gap:18px;}
+.diagram-flow.cyclic{
+  border:1px dashed var(--border);border-radius:var(--radius-lg);padding:18px 18px 34px;position:relative;
+}
+.dnode{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:13px 14px;min-width:150px;max-width:190px;flex:1 1 150px;
+}
+.dnode .dn-title{font-family:var(--font-display);font-size:12.5px;color:var(--accent);margin-bottom:6px;}
+.dnode .dn-desc{font-size:12px;color:var(--text-dim);line-height:1.45;}
+.dconn{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:30px;color:var(--text-faint);}
+.cyclic-badge{
+  position:absolute;right:18px;bottom:-14px;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:5px 12px;font-size:11px;color:var(--accent-2);display:flex;align-items:center;gap:6px;
+  font-family:var(--font-display);
+}
+
+.diagram-banner{display:flex;flex-direction:column;align-items:stretch;gap:0;}
+.dbanner{
+  background:var(--accent-2-soft);border:1px solid #3a3570;border-radius:var(--radius);
+  padding:14px 16px;text-align:left;
+}
+.dbanner .dn-title{font-family:var(--font-display);font-size:13px;color:var(--accent-2);margin-bottom:5px;}
+.dbanner .dn-desc{font-size:12.5px;color:var(--text-dim);}
+.dconn-v{align-self:center;color:var(--text-faint);margin:2px 0;}
+.diagram-row{display:flex;gap:14px;flex-wrap:wrap;}
+.diagram-row .dnode{flex:1 1 150px;}
+
+.diagram-matrix{display:flex;gap:10px;}
+.mcol{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+  min-width:148px;flex:none;padding:12px;
+}
+.mcol .mcol-head{
+  font-family:var(--font-display);font-size:11px;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.03em;padding-bottom:8px;margin-bottom:9px;border-bottom:1px solid var(--border-soft);
+}
+.mcol ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.mcol li{font-size:11.5px;color:var(--text-dim);background:var(--surface);border:1px solid var(--border-soft);border-radius:6px;padding:6px 8px;}
+
+/* ---- Footer nav (prev/next) ---- */
+.detail-foot{display:flex;justify-content:space-between;margin-top:30px;gap:12px;}
+.foot-btn{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:var(--radius);
+  background:var(--surface);border:1px solid var(--border);color:var(--text-dim);font-size:13px;cursor:pointer;
+}
+.foot-btn:hover{border-color:var(--accent);color:var(--text);}
+
+/* ---- Suggestions view ---- */
+.sugg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+
+/* ---- Glossaire technique ---- */
+.gloss-section{margin-bottom:28px;}
+.gloss-section-title{
+  font-family:var(--font-display);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:12px;
+}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.gloss-card{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);
+  padding:18px;display:flex;flex-direction:column;gap:10px;
+}
+.gloss-top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;}
+.gloss-acr{font-family:var(--font-display);font-size:16px;color:var(--accent);}
+.gloss-name{font-size:12.5px;color:var(--text-faint);}
+.gloss-def{font-size:13.5px;color:var(--text-dim);margin:0;}
+.gloss-rssi{
+  display:flex;gap:9px;align-items:flex-start;
+  background:var(--accent-2-soft);border:1px solid #3a3570;border-radius:var(--radius);
+  padding:10px 12px;font-size:12.5px;color:#cfcbef;
+}
+.gloss-rssi .ic{color:var(--accent-2);flex:none;margin-top:1px;}
+.gloss-rssi b{color:#fff;font-weight:600;}
+
+@media (max-width:860px){
+  #sidebar{position:fixed;left:0;top:0;height:100vh;transform:translateX(-100%);transition:transform .2s;z-index:50;box-shadow:0 0 0 2000px rgba(0,0,0,0);}
+  #sidebar.open{transform:translateX(0);box-shadow:20px 0 40px rgba(0,0,0,.4);}
+  #main{padding:20px 18px 70px;}
+  #menu-toggle{display:flex !important;}
+}
+#menu-toggle{
+  display:none;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);
+  color:var(--text-dim);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:18px;cursor:pointer;
+}
+
+/* ===================== Niveau 2 — Feuille de route ===================== */
+.level-divider{
+  display:flex;align-items:center;gap:14px;margin:38px 0 20px;
+}
+.level-divider .ld-line{flex:1;height:1px;background:var(--border);}
+.level-divider .ld-label{
+  font-family:var(--font-display);font-size:12px;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--accent-2);white-space:nowrap;display:flex;align-items:center;gap:8px;
+}
+.level-sub{font-size:13px;color:var(--text-faint);margin:-12px 0 20px;max-width:70ch;}
+
+.roadmap-block{
+  background:linear-gradient(180deg, var(--accent-2-soft) 0%, var(--surface) 140px);
+  border:1px solid #332d5e;border-radius:var(--radius-lg);padding:4px;
+}
+.mini-timeline{display:flex;gap:0;padding:18px 18px 6px;overflow-x:auto;}
+.mt-item{flex:1 1 140px;min-width:130px;padding:0 10px 14px 0;position:relative;}
+.mt-item .mt-dot{width:9px;height:9px;border-radius:50%;background:var(--accent-2);margin-bottom:8px;}
+.mt-item .mt-phase{font-family:var(--font-display);font-size:11.5px;color:var(--text);line-height:1.3;}
+.mt-item .mt-duree{font-size:10.5px;color:var(--accent-2);margin-top:3px;}
+.mt-item:not(:last-child)::after{
+  content:'';position:absolute;top:4px;left:9px;right:-10px;height:1px;background:var(--border);
+}
+
+.phase-list{display:flex;flex-direction:column;gap:10px;padding:8px 18px 18px;}
+.phase{
+  background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);overflow:hidden;
+}
+.phase-head{
+  display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none;
+}
+.phase-num{
+  font-family:var(--font-display);font-size:12px;color:var(--accent-2);background:var(--accent-2-soft);
+  border-radius:7px;width:26px;height:26px;flex:none;display:flex;align-items:center;justify-content:center;
+}
+.phase-head-main{flex:1;min-width:0;}
+.phase-title{font-family:var(--font-display);font-size:13.5px;color:var(--text);}
+.phase-objectif{font-size:12.5px;color:var(--text-dim);margin-top:3px;}
+.phase-duree{
+  font-size:11px;font-family:var(--font-display);color:var(--accent-2);background:var(--accent-2-soft);
+  border:1px solid #3a3570;padding:3px 10px;border-radius:999px;white-space:nowrap;flex:none;
+}
+.phase-chevron{flex:none;color:var(--text-faint);transition:transform .15s;}
+.phase.open .phase-chevron{transform:rotate(90deg);}
+.phase-body{display:none;padding:0 18px 20px 58px;border-top:1px solid var(--border-soft);}
+.phase.open .phase-body{display:block;padding-top:16px;}
+.phase-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;}
+.phase-col-title{
+  font-family:var(--font-display);font-size:10.5px;letter-spacing:0.06em;text-transform:uppercase;
+  color:var(--text-faint);margin-bottom:9px;display:flex;align-items:center;gap:6px;
+}
+.phase-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;}
+.phase-col li{
+  font-size:12.5px;color:var(--text-dim);padding-left:16px;position:relative;line-height:1.45;
+}
+.phase-col li::before{content:'';position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:var(--border);}
+.phase-col.jalons li::before{background:var(--accent);}
+.phase-col.risques li::before{background:var(--crit);}
+.phase-col.acteurs{flex-direction:row;flex-wrap:wrap;}
+.acteur-chip{
+  font-size:11.5px;color:var(--text-dim);background:var(--surface-2);border:1px solid var(--border-soft);
+  border-radius:999px;padding:4px 10px;
+}
+
+/* ===================== Fiches réflexes (incident) ===================== */
+.rfx-badge{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--font-display);font-size:11px;
+  color:var(--crit);background:var(--crit-soft);border:1px solid #5a2a2a;border-radius:999px;padding:5px 12px;
+  margin-bottom:14px;text-transform:uppercase;letter-spacing:.04em;
+}
+.rfx-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:760px){.rfx-cols{grid-template-columns:1fr;}}
+.rfx-do{background:var(--ok-soft);border:1px solid #1f4a35;border-radius:var(--radius);padding:16px 18px;}
+.rfx-dont{background:var(--crit-soft);border:1px solid #5a2a2a;border-radius:var(--radius);padding:16px 18px;}
+.rfx-col-title{
+  font-family:var(--font-display);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;
+  margin-bottom:12px;display:flex;align-items:center;gap:8px;
+}
+.rfx-do .rfx-col-title{color:var(--ok);}
+.rfx-dont .rfx-col-title{color:var(--crit);}
+.rfx-do ol, .rfx-dont ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px;}
+.rfx-do ol{counter-reset:rfx;}
+.rfx-do ol li{counter-increment:rfx;font-size:13px;color:var(--text-dim);padding-left:24px;position:relative;}
+.rfx-do ol li::before{
+  content:counter(rfx);position:absolute;left:0;top:0;width:17px;height:17px;border-radius:5px;
+  background:var(--ok);color:#0a1a12;font-size:10.5px;font-family:var(--font-display);font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.rfx-dont ul li{font-size:13px;color:var(--text-dim);padding-left:20px;position:relative;}
+.rfx-dont ul li::before{content:'✕';position:absolute;left:0;top:0;color:var(--crit);font-size:11px;font-weight:700;}
+.escalade-row{display:flex;gap:10px;flex-wrap:wrap;}
+.escalade-chip{
+  display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:9px 13px;font-size:12.5px;color:var(--text-dim);
+}
+.escalade-chip b{color:var(--text);}
+.rfx-source{
+  margin-top:22px;font-size:11.5px;color:var(--text-faint);border-top:1px solid var(--border-soft);padding-top:14px;
+}
+
+/* ===================== Suivi d'avancement (statut + jalons) ===================== */
+.page-meta-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px;}
+.freshness{
+  font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:6px;
+}
+.status-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 26px;}
+.status-row-label{font-size:12px;color:var(--text-faint);margin-right:2px;}
+.status-chip{
+  font-family:var(--font-display);font-size:11.5px;color:var(--text-dim);background:var(--surface);
+  border:1px solid var(--border);border-radius:999px;padding:6px 13px;cursor:pointer;transition:all .12s;
+}
+.status-chip:hover{border-color:var(--text-dim);}
+.status-chip.active{color:#0a0e17;font-weight:600;}
+.card-status-pill{
+  font-size:10px;font-family:var(--font-display);padding:3px 9px;border-radius:999px;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;margin-top:2px;
+}
+.card-status-pill .dot{width:6px;height:6px;border-radius:50%;}
+
+.rm-progress-wrap{padding:16px 18px 4px;}
+.rm-progress-bar{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--border-soft);}
+.rm-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:999px;transition:width .2s;}
+.rm-progress-text{font-size:11.5px;color:var(--text-faint);margin-top:7px;}
+
+.phase-progress-text{
+  font-size:11px;font-family:var(--font-display);color:var(--text-faint);white-space:nowrap;flex:none;
+}
+.phase.phase-complete .phase-num{background:var(--ok-soft);color:var(--ok);}
+.phase.phase-complete .phase-title{color:var(--ok);}
+.mt-dot-complete{background:var(--ok) !important;}
+
+.jalon-label{display:flex;align-items:flex-start;gap:9px;cursor:pointer;}
+.jalon-label input[type=checkbox]{
+  accent-color:var(--accent);width:15px;height:15px;flex:none;margin-top:1px;cursor:pointer;
+}
+.phase-col.jalons li{padding-left:0;}
+.phase-col.jalons li::before{display:none;}
+.jalon-label.checked span{color:var(--text-faint);text-decoration:line-through;text-decoration-color:var(--border);}
+
+.copy-btn{
+  font-family:var(--font-display);font-size:11.5px;color:var(--text-dim);background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:7px 13px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--text);}
+.print-hint{font-size:11px;color:var(--text-faint);}
+
+/* ===================== Tableau de correspondance ===================== */
+.corr-note{
+  background:var(--accent-2-soft);border:1px solid #3a3570;border-radius:var(--radius);
+  padding:14px 16px;font-size:12.5px;color:var(--text-dim);margin-bottom:22px;display:flex;gap:10px;align-items:flex-start;
+}
+.corr-wrap{overflow-x:auto;border:1px solid var(--border-soft);border-radius:var(--radius-lg);}
+table.corr{border-collapse:collapse;width:100%;min-width:1360px;}
+table.corr th,table.corr td{border:1px solid var(--border-soft);padding:11px 13px;font-size:12px;vertical-align:top;text-align:left;}
+table.corr thead th{
+  background:var(--surface-2);font-family:var(--font-display);text-transform:uppercase;font-size:10px;
+  letter-spacing:.03em;color:var(--accent);position:sticky;top:0;z-index:3;
+}
+table.corr tbody th{
+  background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;position:sticky;left:0;z-index:2;
+  min-width:190px;
+}
+table.corr thead th:first-child{position:sticky;left:0;z-index:4;background:var(--surface-2);}
+table.corr td{color:var(--text-dim);background:var(--surface);min-width:150px;}
+table.corr tbody tr:nth-child(even) td, table.corr tbody tr:nth-child(even) th{background:var(--surface-2);}
+
+/* ===================== Impression ===================== */
+@media print{
+  #sidebar, #menu-toggle, .crumb, .detail-foot, .copy-btn, .print-hint, .status-row, .phase-chevron{display:none !important;}
+  body{background:#fff;color:#111;}
+  #main{padding:0;max-width:100%;}
+  .block, .rfx-do, .rfx-dont, .phase, .roadmap-block, .obj-item, .vigi-item, .escalade-chip, .dnode, .dbanner{
+    background:#fff !important;border:1px solid #bbb !important;color:#111 !important;box-shadow:none !important;
+  }
+  .page-title, h1,h2,h3{color:#111 !important;}
+  .phase-body{display:block !important;padding-top:14px;}
+  .mini-timeline{display:none;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar" class="scrollbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6l7-3z"/></svg>
+        RSSI // Pilotage
+      </div>
+      <div class="brand-title">Normes &amp; méthodologies</div>
+      <div class="brand-sub">Centre de pilotage cybersécurité &amp; conformité</div>
+    </div>
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="nav-search" type="search" placeholder="Filtrer les ressources…" autocomplete="off">
+      </div>
+    </div>
+    <nav id="nav" class="scrollbar"></nav>
+    <div class="nav-footer">13 référentiels suivis · mis à jour en continu</div>
+  </aside>
+
+  <main id="main" class="scrollbar">
+    <button id="menu-toggle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg> Ressources</button>
+    <div id="view-root"></div>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   DATA — source unique utilisée par la nav, le dashboard et les fiches.
+   ========================================================================= */
+const CATEGORIES = [
+  {key:'gouvernance', label:'Gouvernance IT', color:'#4fb3c9', shape:'square'},
+  {key:'iso-securite', label:'Sécurité de l’information (ISO 27k)', color:'#8d85d6', shape:'hex'},
+  {key:'gestion-projet', label:'Gestion de projet', color:'#4fae7d', shape:'triangle'},
+  {key:'risque-threat', label:'Risque &amp; threat intelligence', color:'#d66464', shape:'diamond'},
+  {key:'conformite', label:'Conformité &amp; protection des données', color:'#d9a441', shape:'circle'},
+  {key:'anssi', label:'Référentiels nationaux (ANSSI)', color:'#5fcf8f', shape:'plus'},
+];
+function cat(key){return CATEGORIES.find(c=>c.key===key);}
+
+const LAST_REVIEW = `décembre 2026`;
+
+/* =========================================================================
+   STOCKAGE LOCAL — suivi d'avancement (statut + jalons cochés)
+   Conservé uniquement dans ce navigateur, jamais transmis ni partagé.
+   ========================================================================= */
+const LS_PREFIX = 'rssi_pilotage_v1_';
+function lsGet(key, fallback){
+  try{ const v = localStorage.getItem(LS_PREFIX+key); return v===null ? fallback : JSON.parse(v); }
+  catch(e){ return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(LS_PREFIX+key, JSON.stringify(value)); } catch(e){ /* stockage indisponible, on continue sans */ }
+}
+
+const STATUSES = [
+  {key:'non-demarre', label:'Non démarré', color:'#6c7694'},
+  {key:'en-cours', label:'En cours', color:'#d9a441'},
+  {key:'deploye', label:'Déployé', color:'#4fb3c9'},
+  {key:'audite', label:'Audité / certifié', color:'#4fae7d'},
+];
+function statusOf(key){ return STATUSES.find(s=>s.key===key) || STATUSES[0]; }
+function getStatus(normId){ return lsGet('status_'+normId, 'non-demarre'); }
+function setStatus(normId, key){ lsSet('status_'+normId, key); }
+
+const DATA = [
+{
+  id:'cobit', acronym:'COBIT', name:`COBIT 2019 — Gouvernance des systèmes d’information`,
+  category:'gouvernance',
+  utilite:`Aligner l’informatique sur la stratégie métier et structurer qui décide quoi en matière de SI.`,
+  description:`COBIT (Control Objectives for Information and Related Technologies) est un cadre de gouvernance et de management des systèmes d’information publié par l’ISACA. Il distingue clairement la <b>gouvernance</b> (évaluer, orienter, surveiller — rôle du Comex/Conseil) du <b>management</b> (planifier, construire, exploiter, surveiller — rôle de la DSI et du RSSI), et propose 40 objectifs organisés en 5 domaines pour couvrir l’ensemble du pilotage IT.`,
+  objectifs:[
+    `Aligner les investissements et décisions IT sur les objectifs métier.`,
+    `Clarifier les rôles et responsabilités entre direction, DSI et RSSI.`,
+    `Piloter la valeur, le risque et la performance des ressources IT.`,
+    `Fournir un langage commun pour dialoguer avec le Comex.`,
+    `Servir de méta-cadre pour articuler ISO 27001, ITIL, NIST, etc.`,
+  ],
+  etapes:[
+    `<b>Comprendre le contexte</b> : taille, stratégie, menaces, exigences de conformité de l’organisation (facteurs de design COBIT).`,
+    `<b>Prioriser le périmètre</b> : sélectionner, parmi les 40 objectifs de gouvernance/management, ceux réellement critiques pour l’organisation.`,
+    `<b>Évaluer la maturité actuelle</b> de chaque objectif retenu (échelle de capacité 0 à 5).`,
+    `<b>Définir l’état cible</b> et mesurer les écarts (gap analysis).`,
+    `<b>Construire une feuille de route</b> d’amélioration priorisée et réaliste.`,
+    `<b>Déployer</b> : politiques, processus, rôles, indicateurs associés à chaque objectif.`,
+    `<b>Piloter en continu</b> via le domaine MEA (surveillance, évaluation, conformité), avec reporting au Comex.`,
+  ],
+  vigilance:[
+    `Cadre très large : risque de « sur-outillage » si le périmètre n’est pas sérieusement priorisé dès le départ.`,
+    `Nécessite un sponsor exécutif réel — sans portage Comex, COBIT reste un exercice documentaire.`,
+    `Ne remplace pas une méthode opérationnelle : à articuler avec ISO 27001/27005 et EBIOS RM pour le détail sécurité.`,
+    `Prévoir une montée en compétence (formation ISACA) pour l’équipe qui pilote le référentiel.`,
+  ],
+  diagram:{type:'flow', cyclic:true, nodes:[
+    {title:'EDM', desc:'Évaluer, Orienter, Surveiller — gouvernance (Comex/Conseil)'},
+    {title:'APO', desc:'Aligner, Planifier, Organiser'},
+    {title:'BAI', desc:'Construire, Acquérir, Implémenter'},
+    {title:'DSS', desc:'Délivrer, Servir, Supporter'},
+    {title:'MEA', desc:'Surveiller, Évaluer, auditer la conformité'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & sponsoring', duree:'4 à 6 semaines', objectif:`Obtenir le mandat exécutif et délimiter le périmètre de gouvernance à outiller.`,
+      jalons:[`Note de cadrage présentée au Comex (facteurs de design : taille, secteur, stratégie, menaces, réglementation).`,`Sponsor exécutif identifié et lettre de mandat signée.`,`Sélection de 8 à 12 objectifs de gouvernance/management prioritaires parmi les 40.`],
+      livrables:[`Note de cadrage`,`Lettre de mandat`,`Liste des objectifs priorisés`],
+      acteurs:[`Comex (sponsor)`,`RSSI (pilote)`,`DSI`,`Risk management`],
+      risques:[`Périmètre trop large dès le départ → dilution et perte de crédibilité.`,`Sponsor insuffisamment engagé → mandat fragile.`]},
+    {phase:'Phase 1 — Diagnostic de maturité', duree:'6 à 8 semaines', objectif:`Évaluer la maturité actuelle de chaque objectif retenu, preuves à l’appui.`,
+      jalons:[`Ateliers d’auto-évaluation par objectif (échelle de capacité 0 à 5).`,`Interviews des propriétaires de processus et collecte de preuves documentaires.`,`Consolidation en carte de maturité (heatmap) validée en comité.`],
+      livrables:[`Carte de maturité actuelle`,`Synthèse des écarts majeurs`],
+      acteurs:[`RSSI`,`DSI`,`Propriétaires de processus`,`Consultant COBIT (optionnel)`],
+      risques:[`Auto-évaluation complaisante, sans preuve à l’appui.`,`Propriétaires de processus indisponibles pour les ateliers.`]},
+    {phase:'Phase 2 — Cible & feuille de route', duree:'3 à 4 semaines', objectif:`Définir un état cible réaliste et prioriser le plan d’action pluriannuel.`,
+      jalons:[`Atelier de définition de cible par objectif retenu.`,`Chiffrage effort/coût de chaque écart identifié.`,`Priorisation impact × effort et validation Comex de la feuille de route.`],
+      livrables:[`Feuille de route de gouvernance IT`,`Budget prévisionnel associé`],
+      acteurs:[`Comex`,`RSSI`,`DSI`,`Contrôle de gestion`],
+      risques:[`Cible irréaliste (viser la maturité 5 partout) → découragement.`,`Absence de budget dédié → feuille de route sans financement.`]},
+    {phase:'Phase 3 — Déploiement des pratiques', duree:'6 à 18 mois selon périmètre', objectif:`Mettre en œuvre concrètement chaque objectif priorisé.`,
+      jalons:[`Formalisation des politiques et rôles par objectif.`,`Mise en place des comités de gouvernance (stratégique SI, risques).`,`Déploiement des processus de management associés et premiers indicateurs.`],
+      livrables:[`Politiques de gouvernance`,`Chartes de comités`,`Tableaux de bord initiaux`],
+      acteurs:[`RSSI`,`DSI`,`Propriétaires de processus`,`Comex (comités)`],
+      risques:[`Processus créés mais non suivis dans la durée (gouvernance de façade).`,`Surcharge des équipes si trop d’objectifs déployés en parallèle.`]},
+    {phase:'Phase 4 — Pilotage MEA & amélioration continue', duree:'Continu', objectif:`Surveiller, évaluer et faire auditer la conformité en continu.`,
+      jalons:[`Indicateurs de pilotage (KGI/KPI) définis par objectif.`,`Revue trimestrielle en Comex et audit de maturité annuel.`,`Mise à jour de la feuille de route selon les résultats.`],
+      livrables:[`Tableau de bord de gouvernance`,`Rapport d’audit annuel`],
+      acteurs:[`RSSI`,`Audit interne`,`Comex`],
+      risques:[`Essoufflement du dispositif sans portage exécutif renouvelé.`]},
+  ],
+},
+{
+  id:'iso27001', acronym:'ISO 27001', name:`ISO/IEC 27001:2022 — Système de management de la sécurité de l’information`,
+  category:'iso-securite',
+  utilite:`Le socle certifiable du SMSI : piloter la sécurité par les risques, de façon vivante et continue.`,
+  description:`Norme internationale définissant les exigences d’un Système de Management de la Sécurité de l’Information (SMSI). Approche par les risques et amélioration continue (PDCA). L’Annexe A compte 93 mesures de sécurité regroupées en 4 thèmes depuis la version 2022 (organisationnel, personnes, physique, technologique), détaillées dans ISO 27002.`,
+  objectifs:[
+    `Protéger la confidentialité, l’intégrité et la disponibilité de l’information.`,
+    `Piloter la sécurité par une analyse de risques structurée, pas « au doigt mouillé ».`,
+    `Démontrer la conformité à des clients, partenaires ou régulateurs (certification).`,
+    `Installer une gouvernance sécurité pérenne, documentée et auditable.`,
+  ],
+  etapes:[
+    `<b>Définir le périmètre</b> du SMSI (processus, sites, actifs concernés).`,
+    `<b>Obtenir l’engagement de la direction</b> : politique de sécurité de l’information signée.`,
+    `<b>Réaliser l’appréciation des risques</b> (via ISO 27005 ou EBIOS RM).`,
+    `<b>Rédiger la Déclaration d’Applicabilité (SoA)</b> en justifiant chaque mesure de l’Annexe A retenue ou exclue.`,
+    `<b>Déployer les mesures</b> retenues : politiques, procédures, contrôles techniques.`,
+    `<b>Former et sensibiliser</b> les collaborateurs, documenter le fonctionnement du SMSI.`,
+    `<b>Auditer en interne</b> puis tenir une revue de direction.`,
+    `<b>Amélioration continue</b> et, si souhaité, audit de certification par un organisme accrédité.`,
+  ],
+  vigilance:[
+    `Le SMSI est un système vivant : un classeur de procédures sans preuves d’application ne protège de rien.`,
+    `La SoA doit être argumentée risque par risque, jamais une simple case à cocher.`,
+    `Sans portage réel de la direction, le SMSI s’essouffle après la première année.`,
+    `Anticiper la charge récurrente : audits de surveillance annuels, mise à jour du registre des risques.`,
+  ],
+  diagram:{type:'flow', cyclic:true, nodes:[
+    {title:'Planifier', desc:'Contexte, politique, appréciation des risques, SoA'},
+    {title:'Déployer', desc:'Mesures de sécurité, sensibilisation, documentation'},
+    {title:'Vérifier', desc:'Audits internes, revue de direction, indicateurs'},
+    {title:'Agir', desc:'Actions correctives, amélioration continue'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & engagement de la direction', duree:'4 à 6 semaines', objectif:`Délimiter le périmètre du SMSI et obtenir un engagement formel de la direction.`,
+      jalons:[`Périmètre du SMSI arrêté (processus, sites, actifs).`,`Politique de sécurité de l’information rédigée et signée par la direction.`,`Budget et ressources initiales allouées (humaines, outillage).`],
+      livrables:[`Politique SSI signée`,`Note de périmètre du SMSI`],
+      acteurs:[`Direction (sponsor)`,`RSSI (pilote)`,`DSI`],
+      risques:[`Périmètre flou ou trop ambitieux pour les ressources disponibles.`]},
+    {phase:'Phase 1 — Appréciation des risques & SoA', duree:'8 à 10 semaines', objectif:`Produire une analyse de risques structurée et une Déclaration d’Applicabilité justifiée.`,
+      jalons:[`Analyse de risques menée (ISO 27005 ou EBIOS RM) et validée par les métiers.`,`Criticité des risques et traitement arbitrés par la direction.`,`Déclaration d’Applicabilité (SoA) rédigée, mesure par mesure de l’Annexe A.`],
+      livrables:[`Registre des risques`,`Plan de traitement du risque`,`SoA validée`],
+      acteurs:[`RSSI`,`Métiers`,`DSI`,`Direction (acceptation du risque résiduel)`],
+      risques:[`SoA rédigée en case à cocher, sans justification réelle.`,`Métiers non impliqués dans l’estimation d’impact.`]},
+    {phase:'Phase 2 — Déploiement des mesures', duree:'6 à 12 mois', objectif:`Mettre en œuvre les mesures retenues et ancrer les pratiques dans l’organisation.`,
+      jalons:[`Plan de traitement du risque décliné en actions avec responsables et échéances.`,`Déploiement des contrôles techniques et organisationnels prioritaires.`,`Campagne de formation/sensibilisation de l’ensemble des collaborateurs concernés.`],
+      livrables:[`Procédures et politiques opérationnelles`,`Preuves de déploiement (configurations, logs, attestations de formation)`],
+      acteurs:[`RSSI`,`DSI`,`Équipes techniques`,`RH / communication interne`],
+      risques:[`Mesures déployées sans preuve exploitable en audit.`,`Fatigue des équipes si trop de chantiers ouverts simultanément.`]},
+    {phase:'Phase 3 — Audit interne & revue de direction', duree:'4 à 6 semaines', objectif:`Vérifier le fonctionnement réel du SMSI avant toute certification.`,
+      jalons:[`Programme d’audit interne défini et auditeurs formés/indépendants désignés.`,`Audit interne réalisé, non-conformités tracées.`,`Revue de direction formelle avec plan d’actions correctives.`],
+      livrables:[`Rapport d’audit interne`,`Compte-rendu de revue de direction`],
+      acteurs:[`Auditeur interne (ou externe)`,`RSSI`,`Direction`],
+      risques:[`Audit interne trop complaisant, qui masque les vraies faiblesses.`]},
+    {phase:'Phase 4 — Certification (si souhaitée)', duree:'3 à 4 mois', objectif:`Obtenir la certification par un organisme accrédité.`,
+      jalons:[`Audit blanc réalisé et écarts corrigés.`,`Organisme certificateur accrédité sélectionné.`,`Audit de certification étape 1 (documentaire) puis étape 2 (terrain) réussis.`],
+      livrables:[`Certificat ISO 27001`,`Plan de traitement des non-conformités d’audit`],
+      acteurs:[`RSSI`,`Direction`,`Organisme certificateur`],
+      risques:[`Précipitation vers la certification avant maturité réelle du SMSI.`]},
+    {phase:'Phase 5 — Surveillance & amélioration continue', duree:'Continu', objectif:`Maintenir le SMSI vivant dans la durée et préparer les audits de surveillance.`,
+      jalons:[`Audits de surveillance annuels anticipés et préparés.`,`Registre des risques et SoA mis à jour après tout changement majeur.`,`Indicateurs de sécurité suivis et communiqués à la direction.`],
+      livrables:[`Registre des risques à jour`,`Tableau de bord sécurité`],
+      acteurs:[`RSSI`,`Direction`,`Organisme certificateur`],
+      risques:[`SMSI qui se fige après la première certification, sans vie réelle.`]},
+  ],
+},
+{
+  id:'iso27002', acronym:'ISO 27002', name:`ISO/IEC 27002:2022 — Mesures de sécurité de l’information`,
+  category:'iso-securite',
+  utilite:`Le « comment » concret derrière chaque mesure de l’Annexe A d’ISO 27001.`,
+  description:`Guide de bonnes pratiques détaillant les 93 mesures de sécurité (contrôles) réparties en 4 thèmes — organisationnel, personnes, physique, technologique. ISO 27002 n’est pas certifiable en tant que telle : elle sert de référence d’implémentation pour la Déclaration d’Applicabilité d’ISO 27001.`,
+  objectifs:[
+    `Fournir des orientations d’implémentation concrètes pour chaque contrôle.`,
+    `Harmoniser les pratiques de sécurité au sein de l’organisation.`,
+    `Servir de base rédactionnelle aux politiques et procédures internes.`,
+  ],
+  etapes:[
+    `Partir de la <b>Déclaration d’Applicabilité</b> issue d’ISO 27001.`,
+    `Pour chaque contrôle retenu, lire la fiche ISO 27002 (objectif, orientations, informations complémentaires).`,
+    `<b>Décliner en politique ou procédure</b> adaptée au contexte réel de l’organisation.`,
+    `<b>Désigner un propriétaire</b> responsable de chaque contrôle.`,
+    `<b>Outiller techniquement</b> et former les équipes concernées.`,
+    `<b>Mesurer l’efficacité</b> du contrôle via un indicateur simple et suivi.`,
+    `<b>Réviser périodiquement</b> selon l’évolution des menaces et du métier.`,
+  ],
+  vigilance:[
+    `Éviter le copier-coller des mesures sans adaptation : un contrôle mal dimensionné est ignoré sur le terrain.`,
+    `Prioriser par criticité/risque plutôt que vouloir tout implémenter d’un coup.`,
+    `Certains contrôles exigent une expertise technique pointue (cryptographie, sécurité cloud) : identifier les besoins de compétence tôt.`,
+    `Un contrôle non mesuré est un contrôle dont on ne sait pas s’il fonctionne réellement.`,
+  ],
+  diagram:{type:'banner-row', nodes:[
+    {title:'4 thèmes ISO 27002:2022', desc:'Organisation des 93 mesures de sécurité'},
+    {title:'Organisationnel', desc:'Politiques, rôles, relations fournisseurs, gestion des incidents (37 mesures)'},
+    {title:'Personnes', desc:'Sensibilisation, contrats, télétravail, disciplinaire (8 mesures)'},
+    {title:'Physique', desc:'Périmètres sécurisés, équipements, supports (14 mesures)'},
+    {title:'Technologique', desc:'Contrôle d’accès, cryptographie, journalisation, développement sécurisé (34 mesures)'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Priorisation des contrôles', duree:'2 à 3 semaines', objectif:`Classer les contrôles de la SoA par criticité et effort de mise en œuvre.`,
+      jalons:[`Liste des contrôles retenus importée depuis la SoA ISO 27001.`,`Matrice criticité × effort construite avec les parties prenantes.`,`Vagues de déploiement priorisées (quick wins, structurants, complexes).`],
+      livrables:[`Matrice de priorisation des contrôles`,`Plan de vagues de déploiement`],
+      acteurs:[`RSSI`,`DSI`,`Propriétaires de contrôle pressentis`],
+      risques:[`Vouloir déployer les 93 mesures en même temps.`]},
+    {phase:'Phase 1 — Déclinaison politique & procédure', duree:'4 à 8 semaines par vague', objectif:`Transformer chaque contrôle en règle opérationnelle adaptée au contexte réel.`,
+      jalons:[`Fiche ISO 27002 lue pour chaque contrôle (objectif, orientations, infos complémentaires).`,`Politique ou procédure rédigée et validée par le propriétaire du contrôle.`,`Propriétaire de contrôle formellement désigné et informé de sa responsabilité.`],
+      livrables:[`Politiques/procédures par contrôle`,`Registre des propriétaires de contrôle`],
+      acteurs:[`RSSI`,`Propriétaires de contrôle`,`Juridique (si contractuel)`],
+      risques:[`Copier-coller générique non adapté au contexte, ignoré sur le terrain.`]},
+    {phase:'Phase 2 — Outillage technique & déploiement', duree:'Variable selon le contrôle', objectif:`Industrialiser les contrôles qui le nécessitent (techniques).`,
+      jalons:[`Besoins d’outillage identifiés (IAM, chiffrement, journalisation, EDR…).`,`Déploiement technique réalisé et testé en environnement pilote.`,`Généralisation à l’ensemble du périmètre concerné.`],
+      livrables:[`Configurations/outils déployés`,`Rapport de tests de conformité technique`],
+      acteurs:[`Équipes techniques/infrastructure`,`RSSI`,`Prestataires spécialisés (cryptographie, cloud…)`],
+      risques:[`Compétences techniques pointues manquantes en interne (ex. cryptographie, cloud).`]},
+    {phase:'Phase 3 — Formation & appropriation', duree:'Continu', objectif:`Ancrer chaque contrôle dans les pratiques quotidiennes des équipes concernées.`,
+      jalons:[`Supports de sensibilisation ciblés par contrôle/population.`,`Sessions de formation réalisées et émargées.`,`Relais identifiés dans chaque direction métier.`],
+      livrables:[`Supports de formation`,`Attestations de participation`],
+      acteurs:[`RSSI`,`RH / communication interne`,`Relais métiers`],
+      risques:[`Formation ponctuelle non répétée, oubliée en quelques mois.`]},
+    {phase:'Phase 4 — Mesure de l’efficacité', duree:'Continu', objectif:`Savoir si chaque contrôle fonctionne réellement, pas seulement s’il existe.`,
+      jalons:[`Indicateur simple défini pour chaque contrôle prioritaire.`,`Collecte régulière et tableau de bord par contrôle mis en place.`,`Contrôles inefficaces identifiés et replanifiés.`],
+      livrables:[`Tableau de bord des contrôles`,`Liste des contrôles sous surveillance renforcée`],
+      acteurs:[`RSSI`,`Propriétaires de contrôle`],
+      risques:[`Contrôle jamais mesuré = contrôle dont on ignore s’il protège réellement.`]},
+    {phase:'Phase 5 — Révision périodique', duree:'Annuelle (ou après incident/évolution majeure)', objectif:`Garder les contrôles alignés avec les menaces et le métier.`,
+      jalons:[`Veille sur les évolutions de menaces et nouvelles pratiques intégrée.`,`Revue annuelle de chaque contrôle avec son propriétaire.`,`Mise à jour des politiques/procédures impactées.`],
+      livrables:[`Compte-rendu de revue annuelle des contrôles`],
+      acteurs:[`RSSI`,`Propriétaires de contrôle`,`Veille sécurité / CTI`],
+      risques:[`Contrôles figés qui ne suivent pas l’évolution réelle de la menace.`]},
+  ],
+},
+{
+  id:'iso27005', acronym:'ISO 27005', name:`ISO/IEC 27005:2022 — Gestion des risques liés à la sécurité de l’information`,
+  category:'iso-securite',
+  utilite:`La méthode de référence pour justifier objectivement les priorités de sécurité par le risque.`,
+  description:`Norme fournissant des lignes directrices pour le management du risque en sécurité de l’information. Elle complète ISO 27001 sur le processus d’appréciation et de traitement des risques, et est pleinement compatible avec la méthode française EBIOS RM.`,
+  objectifs:[
+    `Identifier, analyser, évaluer et traiter les risques SSI de façon structurée et répétable.`,
+    `Justifier objectivement la Déclaration d’Applicabilité d’ISO 27001.`,
+    `Prioriser les investissements de sécurité selon le risque réel.`,
+  ],
+  etapes:[
+    `<b>Établir le contexte</b> : critères de risque, périmètre, méthode retenue.`,
+    `<b>Identifier les risques</b> : actifs, menaces, vulnérabilités, impacts potentiels.`,
+    `<b>Analyser</b> chaque risque (vraisemblance × impact).`,
+    `<b>Évaluer et prioriser</b> selon les critères d’acceptation du risque définis par la direction.`,
+    `<b>Traiter</b> : réduire, éviter, transférer ou accepter, avec un plan d’action formalisé.`,
+    `<b>Communiquer et consulter</b> les parties prenantes tout au long du processus.`,
+    `<b>Surveiller et revoir</b> périodiquement, notamment après tout changement majeur.`,
+  ],
+  vigilance:[
+    `Éviter les matrices de risque trop subjectives, sans grille d’estimation partagée (biais d’appréciation).`,
+    `Impliquer les métiers pour évaluer l’impact réel — le RSSI seul ne peut pas estimer la valeur business d’un actif.`,
+    `Le risque résiduel doit être formellement accepté par un responsable désigné, par écrit.`,
+    `Revoir l’analyse après tout changement majeur du SI, de l’organisation ou de la menace.`,
+  ],
+  diagram:{type:'flow', cyclic:true, nodes:[
+    {title:'Établir le contexte', desc:'Critères, périmètre, méthode'},
+    {title:'Identifier', desc:'Actifs, menaces, vulnérabilités'},
+    {title:'Analyser', desc:'Vraisemblance × impact'},
+    {title:'Évaluer', desc:'Priorisation selon critères d’acceptation'},
+    {title:'Traiter', desc:'Réduire, éviter, transférer, accepter'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Établir le contexte', duree:'2 à 3 semaines', objectif:`Fixer les règles du jeu avant toute analyse : critères, périmètre, méthode.`,
+      jalons:[`Critères de risque définis (échelles de vraisemblance, d’impact, seuils d’acceptation).`,`Périmètre de l’analyse arrêté (processus, actifs, systèmes).`,`Méthode et outillage choisis (tableur, EBIOS RM, outil GRC…).`],
+      livrables:[`Note de cadrage méthodologique`,`Grille de cotation des risques`],
+      acteurs:[`RSSI (pilote)`,`Direction (validation des seuils d’acceptation)`],
+      risques:[`Grille de cotation trop subjective, non partagée par tous les évaluateurs.`]},
+    {phase:'Phase 1 — Identification des risques', duree:'4 à 6 semaines', objectif:`Cartographier actifs, menaces et vulnérabilités de façon exhaustive sur le périmètre.`,
+      jalons:[`Inventaire des actifs informationnels critiques réalisé avec les métiers.`,`Sources de menaces et vulnérabilités recensées (technique, humain, tiers).`,`Première liste de scénarios de risque consolidée.`],
+      livrables:[`Cartographie des actifs`,`Liste des scénarios de risque identifiés`],
+      acteurs:[`RSSI`,`Métiers`,`DSI`,`Architectes`],
+      risques:[`Inventaire des actifs incomplet (shadow IT, actifs tiers oubliés).`]},
+    {phase:'Phase 2 — Analyse & évaluation', duree:'3 à 4 semaines', objectif:`Coter chaque risque et le prioriser selon les critères d’acceptation définis.`,
+      jalons:[`Vraisemblance et impact cotés pour chaque scénario, avec justification.`,`Niveau de risque calculé et comparé aux seuils d’acceptation.`,`Liste des risques priorisés validée en comité.`],
+      livrables:[`Registre des risques coté et priorisé`],
+      acteurs:[`RSSI`,`Métiers (estimation d’impact)`,`Comité des risques`],
+      risques:[`Impact métier sous-estimé par méconnaissance du RSSI du contexte business.`]},
+    {phase:'Phase 3 — Traitement du risque', duree:'Variable selon le risque', objectif:`Décider et mettre en œuvre une réponse formelle pour chaque risque priorisé.`,
+      jalons:[`Option de traitement choisie par risque (réduire, éviter, transférer, accepter).`,`Plan d’action formalisé avec responsable et échéance par risque traité.`,`Risque résiduel formellement accepté par un responsable désigné (preuve écrite).`],
+      livrables:[`Plan de traitement du risque`,`Registre des acceptations de risque résiduel`],
+      acteurs:[`RSSI`,`Propriétaires de risque`,`Direction (acceptation)`,`Assurance (transfert)`],
+      risques:[`Risque résiduel jamais formellement accepté par personne → zone grise de responsabilité.`]},
+    {phase:'Phase 4 — Communication & surveillance continue', duree:'Continu', objectif:`Maintenir l’analyse vivante et informer en continu les parties prenantes.`,
+      jalons:[`Comité des risques SSI tenu à échéance régulière (trimestrielle recommandée).`,`Revue de l’analyse après tout changement majeur (SI, organisation, menace).`,`Reporting risque intégré au tableau de bord sécurité de la direction.`],
+      livrables:[`Compte-rendu de comité des risques`,`Registre des risques à jour`],
+      acteurs:[`RSSI`,`Comité des risques`,`Direction`],
+      risques:[`Analyse de risque figée, jamais revue après un changement majeur.`]},
+  ],
+},
+{
+  id:'iso9001', acronym:'ISO 9001', name:`ISO 9001:2015 — Système de management de la qualité`,
+  category:'gouvernance',
+  utilite:`Mutualiser gouvernance documentaire et audits en intégrant SMSI et SMQ dans un même système.`,
+  description:`Norme générique de système de management de la qualité, basée sur la structure commune à toutes les normes ISO de management (HLS — High Level Structure), l’approche processus et l’amélioration continue (PDCA). Pour un RSSI, son intérêt principal est de permettre un <b>Système de Management Intégré</b> (SMQ + SMSI) partageant audits, documentation et revues de direction.`,
+  objectifs:[
+    `Satisfaire les exigences des clients et parties intéressées.`,
+    `Structurer les processus de l’organisation (entrées, sorties, pilotes).`,
+    `Favoriser l’amélioration continue par la mesure de la performance.`,
+    `Faciliter l’intégration avec ISO 27001 grâce à une structure commune.`,
+  ],
+  etapes:[
+    `<b>Identifier le contexte</b> et les parties intéressées pertinentes.`,
+    `<b>Définir la politique qualité</b> et des objectifs mesurables.`,
+    `<b>Cartographier les processus</b> (entrées/sorties, propriétaires, indicateurs).`,
+    `<b>Déployer la documentation nécessaire</b>, sans excès (maîtrisée mais minimale).`,
+    `<b>Mettre en œuvre et mesurer</b> la performance de chaque processus.`,
+    `<b>Auditer en interne</b> puis tenir une revue de direction.`,
+    `<b>Traiter les non-conformités</b> et engager des actions correctives.`,
+  ],
+  vigilance:[
+    `Pour un RSSI, l’intérêt principal est l’intégration SMQ + SMSI — ne pas la dupliquer en silos séparés.`,
+    `Éviter une lourdeur documentaire disproportionnée à la taille réelle de l’organisation.`,
+    `ISO 9001 ne traite pas spécifiquement la sécurité : elle reste un cadre, pas un substitut à ISO 27001.`,
+  ],
+  diagram:{type:'flow', cyclic:true, nodes:[
+    {title:'Planifier', desc:'Contexte, politique qualité, objectifs'},
+    {title:'Réaliser', desc:'Déploiement des processus'},
+    {title:'Vérifier', desc:'Audits internes, revue de direction'},
+    {title:'Agir', desc:'Non-conformités, actions correctives'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & choix d’intégration', duree:'3 à 4 semaines', objectif:`Décider du niveau d’intégration avec le SMSI existant et cadrer le projet.`,
+      jalons:[`Décision formelle : SMQ autonome ou Système de Management Intégré (SMQ + SMSI).`,`Contexte et parties intéressées identifiés.`,`Politique qualité ébauchée et objectifs mesurables proposés.`],
+      livrables:[`Note de cadrage (avec option d’intégration retenue)`,`Première version de la politique qualité`],
+      acteurs:[`Direction`,`RSSI (si intégration SMSI)`,`Responsable qualité`],
+      risques:[`Deux systèmes de management construits en silos, qui doublent l’effort d’audit.`]},
+    {phase:'Phase 1 — Cartographie des processus', duree:'4 à 6 semaines', objectif:`Documenter les processus clés avec leurs entrées, sorties et indicateurs.`,
+      jalons:[`Processus macro identifiés (pilotage, réalisation, support).`,`Fiche process rédigée pour chaque processus clé (entrées/sorties, pilote, indicateur).`,`Interfaces avec le SMSI clarifiées si intégration retenue.`],
+      livrables:[`Cartographie des processus`,`Fiches process`],
+      acteurs:[`Responsable qualité`,`Pilotes de processus`,`RSSI (interfaces SMSI)`],
+      risques:[`Cartographie trop détaillée et bureaucratique, déconnectée du terrain.`]},
+    {phase:'Phase 2 — Déploiement documentaire & opérationnel', duree:'3 à 9 mois', objectif:`Mettre en œuvre les processus et la documentation minimale nécessaire.`,
+      jalons:[`Documentation maîtrisée mais minimale produite (procédures, enregistrements).`,`Déploiement opérationnel des processus auprès des équipes concernées.`,`Premiers indicateurs de performance des processus collectés.`],
+      livrables:[`Documentation qualité`,`Tableau de bord de performance des processus`],
+      acteurs:[`Pilotes de processus`,`Responsable qualité`,`Équipes opérationnelles`],
+      risques:[`Lourdeur documentaire disproportionnée par rapport à la taille de l’organisation.`]},
+    {phase:'Phase 3 — Audit interne & revue de direction', duree:'4 à 6 semaines', objectif:`Vérifier l’efficacité réelle du système avant toute certification.`,
+      jalons:[`Programme d’audit interne réalisé.`,`Non-conformités tracées et actions correctives engagées.`,`Revue de direction formelle tenue.`],
+      livrables:[`Rapport d’audit interne`,`Compte-rendu de revue de direction`],
+      acteurs:[`Auditeur interne`,`Responsable qualité`,`Direction`],
+      risques:[`Non-conformités identifiées mais jamais réellement corrigées.`]},
+    {phase:'Phase 4 — Certification & amélioration continue', duree:'Variable', objectif:`Pérenniser le système et, si souhaité, obtenir la certification.`,
+      jalons:[`Audit de certification réalisé par un organisme accrédité (si souhaité).`,`Cycle PDCA installé dans la gouvernance courante.`,`Synergies SMQ/SMSI exploitées (audits mutualisés, documentation commune).`],
+      livrables:[`Certificat ISO 9001 (le cas échéant)`,`Plan d’amélioration continue`],
+      acteurs:[`Direction`,`Responsable qualité`,`RSSI`],
+      risques:[`Certification vécue comme une fin en soi plutôt qu’un outil de pilotage.`]},
+  ],
+},
+{
+  id:'capm', acronym:'CAPM', name:`CAPM (PMI) — Certified Associate in Project Management`,
+  category:'gestion-projet',
+  utilite:`Donner de la rigueur méthodologique aux projets de mise en conformité et de sécurisation du SI.`,
+  description:`Certification PMI d’entrée en gestion de projet, basée sur le PMBOK Guide (7<sup>e</sup> édition) et le Process Groups Practice Guide. Elle couvre les approches prédictive, agile et hybride. Pour un RSSI, elle structure le pilotage des projets sécurité (déploiement SMSI, migration, remédiation d’audit) avec un vocabulaire partagé avec les PMO.`,
+  objectifs:[
+    `Acquérir un vocabulaire et des pratiques projet communes avec les PMO.`,
+    `Structurer la planification, l’exécution et la clôture des projets sécurité.`,
+    `Mieux dialoguer avec les chefs de projet et les sponsors métier.`,
+  ],
+  etapes:[
+    `<b>Démarrage</b> : charte de projet, objectifs, identification des parties prenantes.`,
+    `<b>Planification</b> : périmètre, délais, coûts, risques, qualité, ressources, communication.`,
+    `<b>Exécution</b> : pilotage des livrables et de l’équipe projet.`,
+    `<b>Surveillance et maîtrise</b> : indicateurs, gestion des changements et des risques en continu.`,
+    `<b>Clôture</b> : bilan, retour d’expérience, capitalisation des enseignements.`,
+  ],
+  vigilance:[
+    `Le CAPM est un premier niveau (pas le PMP) : reste théorique sans pratique projet réelle.`,
+    `Pour un projet sécurité, le PMBOK traite le risque <i>projet</i>, pas le risque métier/SSI — à combiner avec EBIOS RM.`,
+    `Adapter le niveau de formalisme à la taille réelle du projet, sous peine de bureaucratie inutile.`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Démarrage', desc:'Charte, parties prenantes'},
+    {title:'Planification', desc:'Périmètre, délais, coûts, risques'},
+    {title:'Exécution', desc:'Pilotage des livrables'},
+    {title:'Surveillance', desc:'Indicateurs, changements, risques'},
+    {title:'Clôture', desc:'Bilan, retour d’expérience'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Démarrage', duree:'1 à 2 semaines', objectif:`Cadrer formellement le projet sécurité et légitimer son existence.`,
+      jalons:[`Charte de projet rédigée (objectifs, périmètre, contraintes).`,`Parties prenantes identifiées et cartographiées (pouvoir/intérêt).`,`Sponsor désigné et disponibilité confirmée.`],
+      livrables:[`Charte de projet`,`Cartographie des parties prenantes`],
+      acteurs:[`Sponsor (RSSI ou DSI)`,`Chef de projet`,`PMO`],
+      risques:[`Charte trop vague, qui ne permet pas de trancher les arbitrages ultérieurs.`]},
+    {phase:'Phase 1 — Planification', duree:'2 à 6 semaines selon ampleur', objectif:`Construire un plan réaliste couvrant périmètre, délais, coûts, risques et qualité.`,
+      jalons:[`Périmètre détaillé (lots de travaux) et planning macro établis.`,`Budget et ressources nécessaires chiffrés et validés.`,`Registre des risques projet initialisé (distinct des risques SSI métier).`,`Plan de communication défini (comité de pilotage, reporting).`],
+      livrables:[`Plan de management de projet`,`Planning détaillé`,`Registre des risques projet`],
+      acteurs:[`Chef de projet`,`PMO`,`RSSI (expertise contenu)`,`Contrôle de gestion`],
+      risques:[`Confusion entre risque projet (délai/budget) et risque SSI métier, mal outillée.`]},
+    {phase:'Phase 2 — Exécution', duree:'Durée du projet', objectif:`Produire les livrables prévus en pilotant l’équipe et les prestataires.`,
+      jalons:[`Lots de travaux lancés selon le planning.`,`Points d’avancement réguliers avec les contributeurs.`,`Livrables intermédiaires validés par le sponsor au fil de l’eau.`],
+      livrables:[`Livrables du projet (politiques, outils, mesures déployées…)`,`Comptes-rendus d’avancement`],
+      acteurs:[`Chef de projet`,`Équipe projet`,`Prestataires`],
+      risques:[`Dérive de périmètre (scope creep) non arbitrée formellement.`]},
+    {phase:'Phase 3 — Surveillance & maîtrise', duree:'En continu pendant l’exécution', objectif:`Détecter les écarts tôt et engager les actions correctives nécessaires.`,
+      jalons:[`Indicateurs d’avancement (délai, coût, qualité) suivis régulièrement.`,`Demandes de changement tracées et arbitrées formellement.`,`Risques projet revus à chaque comité de pilotage.`],
+      livrables:[`Tableau de bord projet`,`Registre des changements`],
+      acteurs:[`Chef de projet`,`Comité de pilotage`,`PMO`],
+      risques:[`Écarts détectés trop tard faute d’indicateurs réguliers.`]},
+    {phase:'Phase 4 — Clôture', duree:'2 à 4 semaines', objectif:`Formaliser la fin du projet et capitaliser sur les enseignements.`,
+      jalons:[`Recette finale des livrables par le sponsor.`,`Transfert vers l’exploitation/le run organisé.`,`Bilan de projet et retour d’expérience documentés.`],
+      livrables:[`Procès-verbal de clôture`,`Retour d’expérience (REX)`],
+      acteurs:[`Chef de projet`,`Sponsor`,`Équipe exploitation/run`],
+      risques:[`Transfert vers le run mal préparé, qui fait perdre le bénéfice du projet.`]},
+  ],
+},
+{
+  id:'prince2', acronym:'PRINCE2', name:`PRINCE2 7 (2023) — Projects IN Controlled Environments`,
+  category:'gestion-projet',
+  utilite:`Encadrer les projets par une gouvernance claire et une justification économique permanente.`,
+  description:`Méthode de gestion de projet structurée par processus, orientée gouvernance et justification continue (business case). La 7<sup>e</sup> édition (2023) conserve 7 principes et 7 processus, et fait évoluer les thèmes en 7 pratiques, dont une nouvelle pratique « Personnes ».`,
+  objectifs:[
+    `Garantir une gouvernance de projet claire (comité de pilotage, rôles définis).`,
+    `Justifier en continu la pertinence business du projet (business case vivant).`,
+    `Standardiser la documentation et les points de décision.`,
+    `Adapter le niveau de contrôle à la taille réelle du projet (tailoring).`,
+  ],
+  etapes:[
+    `<b>Démarrer le projet</b> : mandat, note de démarrage de projet.`,
+    `<b>Diriger le projet</b> : comité de pilotage, décisions aux points clés (processus transverse et continu).`,
+    `<b>Initialiser le projet</b> : plan projet, business case détaillé, stratégies risques/qualité/communication.`,
+    `<b>Contrôler une séquence</b> : lots de travaux, suivi, remontée des exceptions.`,
+    `<b>Gérer la livraison des produits</b>.`,
+    `<b>Gérer les limites de séquence</b> : bilans, plans de la séquence suivante.`,
+    `<b>Clôturer le projet</b> : bilan, leçons apprises, transfert vers l’exploitation.`,
+  ],
+  vigilance:[
+    `Méthode exigeante en gouvernance documentaire : le « tailoring » (adaptation) est indispensable, sinon rejet par les équipes.`,
+    `Nécessite un comité de pilotage réellement engagé et disponible aux points de décision.`,
+    `Le business case doit rester vivant — revu à chaque étape, jamais figé en début de projet.`,
+    `Pour un projet sécurité, bien articuler avec la gestion de risques SSI dédiée (PRINCE2 traite le risque projet).`,
+  ],
+  diagram:{type:'banner-row', nodes:[
+    {title:'Diriger le projet', desc:'Comité de pilotage — gouvernance continue sur tout le cycle'},
+    {title:'Démarrer', desc:'Mandat, note de démarrage'},
+    {title:'Initialiser', desc:'Plan, business case, stratégies'},
+    {title:'Contrôler une séquence', desc:'Lots de travaux, exceptions'},
+    {title:'Gérer la livraison', desc:'Produits livrés'},
+    {title:'Limites de séquence', desc:'Bilans, plans suivants'},
+    {title:'Clôturer', desc:'Bilan, leçons apprises'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Décision de tailoring', duree:'3 à 4 semaines', objectif:`Adapter le référentiel PRINCE2 standard au contexte réel de l’organisation avant tout déploiement.`,
+      jalons:[`Niveau de formalisme cible défini selon la taille type des projets (PME vs grand compte).`,`Gabarits internes adaptés (business case, registre des risques, rapports de fin de séquence).`,`Rôles PRINCE2 mappés aux rôles existants de l’organisation (comité de pilotage, exécutif…).`],
+      livrables:[`Référentiel PRINCE2 « tailorisé » interne`,`Gabarits de documents projet`],
+      acteurs:[`PMO`,`Sponsor exécutif`,`RSSI (si projets sécurité concernés)`],
+      risques:[`Reprise du référentiel standard sans adaptation → rejet par les équipes.`]},
+    {phase:'Phase 1 — Formation & montée en compétence', duree:'4 à 8 semaines', objectif:`Donner aux chefs de projet et comités de pilotage les clés de la méthode.`,
+      jalons:[`Chefs de projet formés aux 7 principes, pratiques et processus.`,`Membres de comités de pilotage sensibilisés à leur rôle de décision.`,`Référent méthode interne identifié (point de contact PMO).`],
+      livrables:[`Supports de formation internes`,`Liste des personnes formées`],
+      acteurs:[`PMO`,`Chefs de projet`,`Formateur (interne ou externe)`],
+      risques:[`Comité de pilotage non formé, qui ne joue pas son rôle de décision aux points clés.`]},
+    {phase:'Phase 2 — Projet pilote', duree:'Durée du projet pilote', objectif:`Valider le référentiel tailorisé sur un projet réel avant généralisation.`,
+      jalons:[`Projet pilote sélectionné (taille moyenne, enjeux clairs).`,`Processus PRINCE2 appliqués de bout en bout avec accompagnement rapproché.`,`Retour d’expérience formalisé en fin de projet pilote.`],
+      livrables:[`Dossier de projet pilote complet`,`Rapport de retour d’expérience`],
+      acteurs:[`Chef de projet pilote`,`PMO`,`Comité de pilotage du projet pilote`],
+      risques:[`Projet pilote mal choisi (trop simple ou trop critique) → enseignements peu représentatifs.`]},
+    {phase:'Phase 3 — Généralisation', duree:'3 à 6 mois', objectif:`Étendre l’usage du référentiel à l’ensemble du portefeuille de projets concerné.`,
+      jalons:[`Référentiel ajusté selon les enseignements du pilote.`,`Déploiement progressif par vagues de projets.`,`Gouvernance PMO installée pour accompagner les chefs de projet.`],
+      livrables:[`Référentiel PRINCE2 généralisé`,`Portefeuille de projets suivi selon la méthode`],
+      acteurs:[`PMO`,`Chefs de projet`,`Sponsors`],
+      risques:[`Généralisation trop rapide, sans accompagnement suffisant des nouveaux chefs de projet.`]},
+    {phase:'Phase 4 — Amélioration continue', duree:'Continu', objectif:`Faire vivre et progresser le référentiel dans la durée.`,
+      jalons:[`Retours d’expérience collectés systématiquement en fin de projet.`,`Référentiel et gabarits mis à jour périodiquement.`,`Maturité de gouvernance de projet mesurée (audit PMO).`],
+      livrables:[`Référentiel à jour`,`Bilan annuel de maturité projet`],
+      acteurs:[`PMO`,`Chefs de projet`,`Direction`],
+      risques:[`Référentiel qui se fige et n’intègre plus les leçons apprises.`]},
+  ],
+},
+{
+  id:'ebios-rm', acronym:'EBIOS RM', name:`EBIOS Risk Manager (ANSSI) — Méthode d’appréciation des risques numériques`,
+  category:'risque-threat',
+  utilite:`La méthode française de référence pour prioriser les risques selon des scénarios d’attaque réalistes.`,
+  description:`Méthode de référence française (ANSSI / Club EBIOS) d’appréciation et de traitement du risque numérique, orientée scénarios de menace et sources de risque (approche par la valeur métier et par les profils d’attaquants). Structurée en 5 ateliers, compatible ISO 27005.`,
+  objectifs:[
+    `Identifier ce qui doit être protégé en priorité (socle de sécurité + scénarios stratégiques).`,
+    `Challenger la vraisemblance via des sources de risque réalistes (profils d’attaquants).`,
+    `Construire un plan de traitement du risque numérique priorisé et justifié.`,
+    `Répondre aux exigences réglementaires (homologation, PSSI, NIS2, LPM).`,
+  ],
+  etapes:[
+    `<b>Atelier 1 — Cadrage &amp; socle de sécurité</b> : valeurs métier, événements redoutés, socle de mesures de base.`,
+    `<b>Atelier 2 — Sources de risque</b> : profils d’attaquants, objectifs visés, cartographie sources de risque / objectifs visés.`,
+    `<b>Atelier 3 — Scénarios stratégiques</b> : chemins d’attaque à haut niveau, parties prenantes de l’écosystème.`,
+    `<b>Atelier 4 — Scénarios opérationnels</b> : modes opératoires techniques détaillés (s’appuie sur MITRE ATT&amp;CK).`,
+    `<b>Atelier 5 — Traitement du risque</b> : plan d’action, risques résiduels, suivi dans le temps.`,
+  ],
+  vigilance:[
+    `Nécessite une bonne connaissance métier : des valeurs métier et événements redoutés mal cadrés faussent tout le reste.`,
+    `Peut être lourd sans adaptation au contexte (il existe une version graduée/simplifiée pour les structures plus petites).`,
+    `À articuler avec ISO 27005 (compatible) et avec MITRE ATT&amp;CK pour détailler l’atelier 4.`,
+    `À rejouer après toute évolution significative du SI ou de la menace, pas en « one-shot ».`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Atelier 1', desc:'Cadrage, socle de sécurité'},
+    {title:'Atelier 2', desc:'Sources de risque'},
+    {title:'Atelier 3', desc:'Scénarios stratégiques'},
+    {title:'Atelier 4', desc:'Scénarios opérationnels'},
+    {title:'Atelier 5', desc:'Traitement du risque, suivi'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage de la démarche', duree:'2 à 3 semaines', objectif:`Organiser la conduite des ateliers et réunir les bonnes personnes.`,
+      jalons:[`Périmètre de l’étude défini (SI, processus métier concernés).`,`Participants aux ateliers identifiés (métiers, DSI, direction).`,`Planning des 5 ateliers calé avec les agendas des parties prenantes.`],
+      livrables:[`Note de cadrage de l’étude EBIOS RM`,`Planning des ateliers`],
+      acteurs:[`RSSI (animateur)`,`Direction métier`,`DSI`],
+      risques:[`Mauvais participants aux ateliers → valeurs métier mal cadrées dès le départ.`]},
+    {phase:'Atelier 1 — Cadrage & socle de sécurité', duree:'2 à 4 semaines', objectif:`Identifier ce qui compte vraiment pour le métier et le socle de mesures de base.`,
+      jalons:[`Valeurs métier et missions essentielles listées avec les métiers.`,`Événements redoutés et leur gravité évalués.`,`Écarts au socle de sécurité (référentiels, bonnes pratiques) identifiés.`],
+      livrables:[`Cadre de l’étude`,`Socle de sécurité et écarts identifiés`],
+      acteurs:[`RSSI`,`Métiers`,`DSI`],
+      risques:[`Valeurs métier définies trop techniques (IT) plutôt que vraiment « métier ».`]},
+    {phase:'Atelier 2 — Sources de risque', duree:'1 à 2 semaines', objectif:`Identifier qui pourrait vouloir nuire et pourquoi.`,
+      jalons:[`Sources de risque pertinentes pour le secteur identifiées (via threat intelligence).`,`Objectifs visés par chaque source de risque formulés.`,`Couple Source de Risque / Objectif Visé (SR/OV) priorisé.`],
+      livrables:[`Cartographie des couples SR/OV priorisés`],
+      acteurs:[`RSSI`,`Threat intelligence (interne ou externe)`],
+      risques:[`Liste de menaces générique, non spécifique au secteur ou à l’organisation.`]},
+    {phase:'Atelier 3 — Scénarios stratégiques', duree:'2 à 3 semaines', objectif:`Dessiner les chemins d’attaque plausibles à haut niveau, écosystème compris.`,
+      jalons:[`Parties prenantes de l’écosystème cartographiées (fournisseurs, partenaires, prestataires).`,`Scénarios stratégiques construits pour les couples SR/OV prioritaires.`,`Mesures de sécurité sur l’écosystème identifiées.`],
+      livrables:[`Cartographie de l’écosystème`,`Scénarios stratégiques documentés`],
+      acteurs:[`RSSI`,`Achats / juridique (contrats fournisseurs)`,`DSI`],
+      risques:[`Écosystème de tiers sous-estimé (sous-traitants critiques oubliés).`]},
+    {phase:'Atelier 4 — Scénarios opérationnels', duree:'2 à 4 semaines', objectif:`Détailler techniquement comment l’attaque se déroulerait (modes opératoires).`,
+      jalons:[`Scénarios opérationnels détaillés avec l’aide de MITRE ATT&CK.`,`Vraisemblance de chaque scénario évaluée avec les équipes techniques.`,`Mesures de sécurité complémentaires identifiées pour réduire la vraisemblance.`],
+      livrables:[`Scénarios opérationnels détaillés`,`Liste de mesures de sécurité complémentaires proposées`],
+      acteurs:[`RSSI`,`Équipes techniques/SOC`,`Experts MITRE ATT&CK`],
+      risques:[`Scénarios trop théoriques, déconnectés des capacités réelles de détection.`]},
+    {phase:'Atelier 5 — Traitement du risque & suivi', duree:'2 à 3 semaines, puis continu', objectif:`Transformer l’analyse en plan d’action suivi dans la durée.`,
+      jalons:[`Plan d’amélioration continue de la sécurité (PACS) formalisé et priorisé.`,`Risques résiduels formellement présentés et acceptés par la direction.`,`Revue périodique programmée (après changement majeur ou a minima annuelle).`],
+      livrables:[`Plan d’amélioration continue de la sécurité`,`Registre des risques résiduels acceptés`],
+      acteurs:[`RSSI`,`Direction (acceptation du risque résiduel)`,`DSI`],
+      risques:[`Étude EBIOS RM réalisée une fois puis jamais mise à jour.`]},
+  ],
+},
+{
+  id:'mitre-attack', acronym:'MITRE ATT&CK', name:`MITRE ATT&amp;CK — Base de connaissance des tactiques et techniques d’attaque`,
+  category:'risque-threat',
+  utilite:`Le langage commun pour évaluer sa couverture de détection face aux attaques réelles.`,
+  description:`Base de connaissances mondiale des tactiques, techniques et procédures (TTP) réellement observées chez les attaquants, organisée en matrice Tactiques (objectifs de l’attaquant) × Techniques (moyens utilisés). Utilisée pour le red/purple team, la détection SOC/SIEM, et pour enrichir l’atelier 4 d’EBIOS RM.`,
+  objectifs:[
+    `Cartographier la couverture de détection et de protection réelle face aux techniques connues.`,
+    `Prioriser les cas d’usage SOC et les règles de détection.`,
+    `Structurer les exercices de red team / purple team.`,
+    `Communiquer sur le risque avec un langage commun de threat intelligence.`,
+  ],
+  etapes:[
+    `<b>Choisir la matrice pertinente</b> (Enterprise, Mobile, ICS) et le périmètre à couvrir.`,
+    `<b>Prioriser les groupes d’attaquants</b> pertinents pour son secteur (threat intelligence).`,
+    `<b>Cartographier les TTP</b> de ces groupes sur la matrice.`,
+    `<b>Évaluer la couverture de détection actuelle</b> par technique (gap analysis).`,
+    `<b>Prioriser les détections/mesures manquantes</b> à fort impact.`,
+    `<b>Tester via purple team</b> / simulations d’attaque (atomic tests).`,
+    `<b>Mettre à jour en continu</b> : la matrice évolue, les groupes d’attaquants aussi.`,
+  ],
+  vigilance:[
+    `Ne pas viser une couverture à 100 % : irréaliste — prioriser par pertinence sectorielle et impact.`,
+    `La matrice décrit le « quoi », pas le « comment détecter » : nécessite une vraie ingénierie de détection derrière.`,
+    `À tenir à jour (versions régulières, nouvelles techniques publiées).`,
+    `À coupler avec une vraie threat intelligence pour rester pertinent et non théorique.`,
+  ],
+  diagram:{type:'matrix', columns:[
+    {header:'Accès initial', items:['Hameçonnage','Exploitation de service exposé','Comptes valides']},
+    {header:'Exécution', items:['Script PowerShell','Tâche planifiée','Interface utilisateur']},
+    {header:'Persistance', items:['Clé de registre','Compte créé','Service système']},
+    {header:'Élévation privilèges', items:['Exploitation vulnérabilité','Détournement de jeton','Processus injection']},
+    {header:'Évasion défense', items:['Désactivation outils sécu','Obfuscation','Suppression de logs']},
+    {header:'Mouvement latéral', items:['RDP/SMB','Partage administratif','Pass the hash']},
+    {header:'Exfiltration', items:['Canal C2 chiffré','Stockage cloud','Exfiltration limitée en débit']},
+    {header:'Impact', items:['Chiffrement (rançongiciel)','Destruction de données','Déni de service']},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & périmètre', duree:'2 à 3 semaines', objectif:`Choisir la matrice pertinente et délimiter le périmètre à couvrir.`,
+      jalons:[`Matrice retenue (Enterprise, Mobile, ICS) selon le SI à protéger.`,`Périmètre technique couvert défini (endpoints, cloud, OT…).`,`Sources de threat intelligence identifiées (ISAC sectoriel, éditeurs, CERT-FR).`],
+      livrables:[`Note de cadrage`,`Liste des sources de threat intelligence`],
+      acteurs:[`RSSI`,`SOC / équipe détection`,`Threat intelligence`],
+      risques:[`Vouloir couvrir toutes les matrices d’un coup plutôt que prioriser.`]},
+    {phase:'Phase 1 — Priorisation des groupes d’attaquants', duree:'2 à 3 semaines', objectif:`Identifier les acteurs de la menace réellement pertinents pour le secteur.`,
+      jalons:[`Groupes d’attaquants pertinents identifiés par secteur/géographie.`,`TTP connus de ces groupes consultés dans la base ATT&CK.`,`Liste priorisée de techniques à surveiller en priorité validée.`],
+      livrables:[`Profil de menace sectoriel`,`Liste de techniques prioritaires`],
+      acteurs:[`Threat intelligence`,`RSSI`],
+      risques:[`Priorisation générique, non spécifique au secteur réel de l’organisation.`]},
+    {phase:'Phase 2 — Cartographie & gap analysis', duree:'4 à 6 semaines', objectif:`Savoir précisément ce qui est détecté aujourd’hui, technique par technique.`,
+      jalons:[`Couverture de détection actuelle évaluée technique par technique (ex. via DeTT&CT).`,`Sources de logs disponibles cartographiées en regard des techniques prioritaires.`,`Carte de chaleur des écarts de détection produite.`],
+      livrables:[`Carte de couverture de détection (heatmap ATT&CK)`,`Liste des écarts priorisés`],
+      acteurs:[`SOC`,`RSSI`,`Ingénierie de détection`],
+      risques:[`Évaluation de couverture déclarative, non vérifiée par des tests réels.`]},
+    {phase:'Phase 3 — Ingénierie de détection', duree:'Par vagues continues', objectif:`Combler les écarts de détection à plus fort impact en priorité.`,
+      jalons:[`Règles de détection développées pour les techniques prioritaires.`,`Sources de logs manquantes déployées si nécessaire.`,`Règles testées en environnement de validation avant mise en production.`],
+      livrables:[`Règles de détection (SIEM/EDR)`,`Documentation des cas d’usage de détection`],
+      acteurs:[`SOC`,`Ingénierie de détection`,`RSSI`],
+      risques:[`Règles de détection génériques, trop bruyantes (faux positifs) ou trop étroites.`]},
+    {phase:'Phase 4 — Validation par purple team', duree:'Exercices trimestriels recommandés', objectif:`Vérifier en conditions réelles que les détections fonctionnent effectivement.`,
+      jalons:[`Scénarios de simulation d’attaque choisis (atomic tests ou plus poussés).`,`Exercice purple team réalisé avec équipes attaque et défense collaborant.`,`Résultats documentés et écarts résiduels replanifiés.`],
+      livrables:[`Rapport d’exercice purple team`,`Plan d’action correctif`],
+      acteurs:[`Red/purple team (interne ou prestataire PASSI)`,`SOC`,`RSSI`],
+      risques:[`Exercices jamais réalisés faute de temps → détections jamais vérifiées en conditions réelles.`]},
+    {phase:'Phase 5 — Mise à jour continue', duree:'Continu', objectif:`Suivre l’évolution de la matrice et des groupes d’attaquants dans la durée.`,
+      jalons:[`Veille sur les nouvelles versions de la matrice ATT&CK et nouvelles techniques.`,`Profils de menace sectoriels réévalués périodiquement.`,`Couverture de détection réévaluée après chaque évolution significative du SI.`],
+      livrables:[`Carte de couverture mise à jour`,`Bilan périodique de maturité détection`],
+      acteurs:[`SOC`,`Threat intelligence`,`RSSI`],
+      risques:[`Dispositif qui se fige pendant que les techniques d’attaque évoluent.`]},
+  ],
+},
+{
+  id:'dpo', acronym:'DPO', name:`DPO — Délégué à la protection des données`,
+  category:'conformite',
+  utilite:`Le binôme indispensable du RSSI pour sécuriser juridiquement les traitements de données.`,
+  description:`Fonction désignée en application du RGPD (articles 37 à 39), indépendante, chargée d’informer, de conseiller, de contrôler la conformité et d’être le point de contact avec la CNIL et les personnes concernées. Rôle complémentaire à celui du RSSI : conformité juridique d’un côté, sécurité technique de l’autre — les deux fonctions se nourrissent mutuellement.`,
+  objectifs:[
+    `Garantir la conformité continue au RGPD.`,
+    `Sécuriser juridiquement les traitements de données personnelles.`,
+    `Être l’interlocuteur de référence de la CNIL et des personnes concernées.`,
+    `Conseiller la direction sur les projets à risque (privacy by design).`,
+  ],
+  etapes:[
+    `<b>Désigner formellement le DPO</b> (interne, mutualisé ou externe) et le déclarer à la CNIL.`,
+    `<b>Cartographier les traitements</b> : registre des traitements (art. 30).`,
+    `<b>Évaluer les risques</b> : analyse d’impact (AIPD/PIA) sur les traitements à risque élevé.`,
+    `<b>Mettre en place les procédures</b> : droits des personnes, violations de données (notification 72h).`,
+    `<b>Sensibiliser et former</b> les équipes.`,
+    `<b>Conseiller en amont des projets</b> (privacy by design et by default).`,
+    `<b>Contrôler périodiquement</b> (audits de conformité) et rendre compte à la direction.`,
+  ],
+  vigilance:[
+    `Le DPO doit disposer de moyens réels et d’une indépendance effective (pas de conflit d’intérêt avec des fonctions décisionnaires IT).`,
+    `Doit être associé tôt aux projets, pas en bout de chaîne une fois les choix techniques figés.`,
+    `Articulation étroite et formalisée nécessaire avec le RSSI : la sécurité technique des données n’est pas la conformité juridique, mais conditionne son efficacité.`,
+    `La charge de travail réelle du DPO est souvent sous-estimée en cas de cumul de fonctions.`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Informer / conseiller', desc:'Direction, équipes, projets'},
+    {title:'Cartographier', desc:'Registre des traitements'},
+    {title:'Évaluer', desc:'AIPD sur traitements à risque'},
+    {title:'Contrôler', desc:'Audits de conformité'},
+    {title:'Coopérer', desc:'CNIL, personnes concernées'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Désignation & positionnement', duree:'2 à 4 semaines', objectif:`Installer le DPO dans une position réellement indépendante et outillée.`,
+      jalons:[`DPO désigné (interne, mutualisé ou externe) et déclaré à la CNIL.`,`Rattachement hiérarchique garantissant l’indépendance (pas de conflit d’intérêt).`,`Moyens alloués définis (temps, budget, accès à l’information).`],
+      livrables:[`Lettre de désignation`,`Déclaration CNIL`,`Fiche de poste/mission du DPO`],
+      acteurs:[`Direction générale`,`DPO`,`RH / juridique`],
+      risques:[`DPO cumulant une fonction décisionnaire IT en conflit d’intérêt (ex. RSSI décideur sans garde-fou).`]},
+    {phase:'Phase 1 — Cartographie des traitements', duree:'6 à 10 semaines', objectif:`Construire un registre des traitements fiable et exploitable.`,
+      jalons:[`Traitements de données personnelles recensés avec chaque direction métier.`,`Finalités, bases légales et durées de conservation documentées par traitement.`,`Registre des traitements (art. 30) formalisé et validé.`],
+      livrables:[`Registre des traitements`],
+      acteurs:[`DPO`,`Directions métier`,`RSSI (volet sécurité technique)`],
+      risques:[`Registre construit une fois puis jamais mis à jour au fil des nouveaux projets.`]},
+    {phase:'Phase 2 — Analyses d’impact (AIPD)', duree:'Variable selon le volume de traitements à risque', objectif:`Documenter les risques pour les personnes sur les traitements les plus sensibles.`,
+      jalons:[`Traitements à risque élevé identifiés (critères CNIL).`,`AIPD réalisées avec les équipes métier et techniques concernées.`,`Mesures correctives issues des AIPD intégrées au plan d’action.`],
+      livrables:[`AIPD documentées`,`Plan d’action correctif associé`],
+      acteurs:[`DPO`,`RSSI`,`Métiers concernés`],
+      risques:[`AIPD réalisée trop tard, une fois le projet déjà en production.`]},
+    {phase:'Phase 3 — Procédures droits & violations', duree:'4 à 6 semaines', objectif:`Outiller l’exercice des droits des personnes et la gestion de violation.`,
+      jalons:[`Procédure de traitement des demandes de droits (accès, effacement…) formalisée et testée.`,`Procédure de gestion de violation de données formalisée (détection, qualification, notification 72h).`,`Articulation DPO/RSSI/communication en cas de violation clarifiée.`],
+      livrables:[`Procédure droits des personnes`,`Procédure de gestion de violation de données`],
+      acteurs:[`DPO`,`RSSI`,`Communication/juridique`],
+      risques:[`Procédure de notification 72h jamais testée avant un incident réel.`]},
+    {phase:'Phase 4 — Conseil & sensibilisation continue', duree:'Continu', objectif:`Ancrer le privacy by design dans les projets et la culture de l’organisation.`,
+      jalons:[`DPO associé systématiquement dès le cadrage des nouveaux projets.`,`Campagnes de sensibilisation RGPD régulières pour les équipes.`,`Point de contact DPO connu et accessible par tous.`],
+      livrables:[`Checklist privacy by design`,`Supports de sensibilisation`],
+      acteurs:[`DPO`,`Chefs de projet`,`RH / communication`],
+      risques:[`DPO consulté en bout de chaîne, une fois les choix techniques déjà figés.`]},
+    {phase:'Phase 5 — Contrôle périodique & reporting', duree:'Annuel', objectif:`Vérifier la conformité réelle dans la durée et en rendre compte à la direction.`,
+      jalons:[`Audits de conformité RGPD réalisés sur un échantillon de traitements.`,`Bilan annuel d’activité du DPO présenté à la direction.`,`Plan d’action mis à jour selon les constats d’audit.`],
+      livrables:[`Rapport d’audit de conformité`,`Bilan annuel du DPO`],
+      acteurs:[`DPO`,`Direction`,`Audit interne`],
+      risques:[`Conformité jamais vérifiée concrètement, uniquement déclarative.`]},
+  ],
+},
+{
+  id:'rgpd', acronym:'RGPD', name:`RGPD — Règlement général sur la protection des données (UE 2016/679)`,
+  category:'conformite',
+  utilite:`Le cadre juridique qui donne son sens et ses obligations à la protection des données au quotidien.`,
+  description:`Règlement européen encadrant le traitement des données à caractère personnel, basé sur des principes (licéité, minimisation, limitation des finalités, exactitude, limitation de la conservation, intégrité/confidentialité, responsabilisation) et des droits des personnes. Sanctions pouvant atteindre 4 % du chiffre d’affaires mondial.`,
+  objectifs:[
+    `Protéger les droits et libertés des personnes physiques.`,
+    `Responsabiliser les organismes (accountability, documentation de la conformité).`,
+    `Encadrer les transferts de données hors Union européenne.`,
+    `Dissuader les manquements par un régime de sanctions dissuasif.`,
+  ],
+  etapes:[
+    `<b>Cartographier les traitements</b> de données personnelles (registre, art. 30).`,
+    `<b>Identifier la base légale</b> de chaque traitement (contrat, obligation légale, intérêt légitime, consentement…).`,
+    `<b>Réaliser les AIPD</b> pour les traitements à risque élevé.`,
+    `<b>Mettre en œuvre les droits des personnes</b> (accès, rectification, effacement, portabilité, opposition) via une procédure outillée.`,
+    `<b>Sécuriser les données</b> — lien direct avec ISO 27001 : le RSSI est ici un acteur clé.`,
+    `<b>Encadrer les sous-traitants</b> (clauses contractuelles art. 28) et les transferts hors UE.`,
+    `<b>Préparer la gestion de violation de données</b> : notification à la CNIL (72h) et aux personnes si risque élevé.`,
+  ],
+  vigilance:[
+    `La conformité documentaire ne vaut rien sans sécurité réelle des données : le RSSI est le bras armé technique du RGPD.`,
+    `Bien distinguer la base légale de chaque traitement, car elle détermine les droits applicables aux personnes.`,
+    `Les sous-traitants et prestataires cloud sont souvent le maillon faible : à vérifier contractuellement.`,
+    `Les durées de conservation sont souvent définies sur le papier mais non appliquées en pratique.`,
+  ],
+  diagram:{type:'banner-row', nodes:[
+    {title:'Principes clés', desc:'Licéité · minimisation · limitation des finalités · exactitude · conservation limitée · intégrité/confidentialité · accountability'},
+    {title:'Cartographier', desc:'Registre des traitements'},
+    {title:'Bases légales', desc:'Contrat, obligation, intérêt légitime…'},
+    {title:'AIPD', desc:'Traitements à risque élevé'},
+    {title:'Droits des personnes', desc:'Accès, effacement, portabilité…'},
+    {title:'Sécuriser', desc:'Mesures techniques (lien ISO 27001)'},
+    {title:'Violations', desc:'Notification CNIL 72h'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Gouvernance du programme de conformité', duree:'2 à 4 semaines', objectif:`Poser une gouvernance claire entre DPO, RSSI, juridique et métiers.`,
+      jalons:[`Rôles respectifs DPO/RSSI/juridique/métiers clarifiés et validés par la direction.`,`Comité de pilotage conformité données mis en place (fréquence définie).`,`Budget et ressources du programme de mise en conformité alloués.`],
+      livrables:[`Charte de gouvernance conformité données`],
+      acteurs:[`Direction`,`DPO`,`RSSI`,`Juridique`],
+      risques:[`Conformité RGPD traitée en silo, sans lien avec la sécurité technique (RSSI).`]},
+    {phase:'Phase 1 — Cartographie & bases légales', duree:'6 à 10 semaines', objectif:`Savoir précisément quels traitements existent et sur quelle base légale.`,
+      jalons:[`Registre des traitements construit avec chaque direction métier.`,`Base légale de chaque traitement déterminée et documentée.`,`Durées de conservation définies et techniquement applicables.`],
+      livrables:[`Registre des traitements`,`Politique de conservation des données`],
+      acteurs:[`DPO`,`Métiers`,`RSSI (faisabilité technique des durées)`],
+      risques:[`Durées de conservation définies sur le papier mais jamais appliquées techniquement.`]},
+    {phase:'Phase 2 — AIPD & sécurisation technique', duree:'Variable', objectif:`Documenter les risques et sécuriser réellement les données personnelles.`,
+      jalons:[`AIPD réalisées sur les traitements à risque élevé.`,`Mesures de sécurité techniques mises en œuvre (chiffrement, contrôle d’accès, journalisation).`,`Lien formalisé avec le SMSI ISO 27001/EBIOS RM pour les données personnelles.`],
+      livrables:[`AIPD`,`Plan de sécurisation des traitements à risque`],
+      acteurs:[`RSSI (pilote technique)`,`DPO`,`DSI`],
+      risques:[`Mesures de sécurité jugées suffisantes sur le papier mais non vérifiées techniquement.`]},
+    {phase:'Phase 3 — Droits des personnes & sous-traitants', duree:'4 à 8 semaines', objectif:`Outiller l’exercice des droits et sécuriser la chaîne de sous-traitance.`,
+      jalons:[`Procédure et outil de traitement des demandes de droits déployés.`,`Clauses contractuelles de sous-traitance (art. 28) revues pour les prestataires clés.`,`Transferts hors UE identifiés et encadrés (clauses contractuelles types).`],
+      livrables:[`Procédure droits des personnes`,`Registre des sous-traitants et clauses associées`],
+      acteurs:[`DPO`,`Juridique/achats`,`RSSI (audit sécurité des sous-traitants critiques)`],
+      risques:[`Sous-traitants cloud insuffisamment audités → maillon faible de la chaîne.`]},
+    {phase:'Phase 4 — Gestion des violations', duree:'Continu (procédure testée régulièrement)', objectif:`Être prêt à détecter, qualifier et notifier une violation de données dans les délais.`,
+      jalons:[`Procédure de détection et qualification de violation testée (exercice de simulation).`,`Circuit de décision de notification CNIL (72h) et aux personnes clarifié.`,`Articulation avec la gestion de crise cyber et les fiches réflexes incident.`],
+      livrables:[`Procédure de gestion de violation testée`],
+      acteurs:[`DPO`,`RSSI`,`Communication/juridique`,`Direction`],
+      risques:[`Délai de 72h non tenable faute de procédure répétée à blanc.`]},
+    {phase:'Phase 5 — Audit & amélioration continue', duree:'Annuel', objectif:`Vérifier la conformité réelle et ajuster le programme.`,
+      jalons:[`Audit de conformité RGPD réalisé sur un échantillon représentatif.`,`Bilan annuel présenté à la direction avec plan d’action.`,`Registre et AIPD mis à jour selon l’évolution des traitements.`],
+      livrables:[`Rapport d’audit annuel`,`Plan d’action mis à jour`],
+      acteurs:[`DPO`,`RSSI`,`Audit interne`,`Direction`],
+      risques:[`Programme de conformité qui s’essouffle une fois la mise en conformité initiale réalisée.`]},
+  ],
+},
+{
+  id:'nist-csf', acronym:'NIST CSF 2.0', name:`NIST Cybersecurity Framework 2.0 (2024)`,
+  category:'gouvernance',
+  utilite:`Une vue de pilotage globale et un langage simple pour parler cyber avec le Comex.`,
+  description:`Cadre volontaire du NIST (version 2.0, publiée en février 2024), structuré en 6 fonctions dont la nouvelle fonction transverse <b>Govern</b> (gouvernance), qui chapeaute les 5 fonctions opérationnelles. Des profils et niveaux de maturité (Tiers, de 1 à 4) permettent de se positionner et de prioriser.`,
+  objectifs:[
+    `Offrir une vue de pilotage globale de la posture cyber, indépendante du secteur.`,
+    `Prioriser les investissements selon l’écart entre maturité réelle et cible.`,
+    `Faciliter la communication avec la direction/le board (langage non technique).`,
+    `Se comparer (benchmark) et s’articuler avec ISO 27001 ou CIS Controls.`,
+  ],
+  etapes:[
+    `<b>Définir le profil actuel</b> (Current Profile) par fonction et catégorie.`,
+    `<b>Définir le profil cible</b> (Target Profile) selon les risques et objectifs métier.`,
+    `<b>Évaluer les écarts</b> (gap analysis) et les niveaux de maturité (Tiers 1 à 4).`,
+    `<b>Prioriser le plan d’action</b> selon le risque et la criticité métier.`,
+    `<b>Mettre en œuvre</b> sous le pilotage de la fonction Govern (politiques, rôles, risques fournisseurs).`,
+    `<b>Mesurer et communiquer</b> : reporting régulier à la direction/au board.`,
+    `<b>Réviser régulièrement</b> les profils actuel et cible.`,
+  ],
+  vigilance:[
+    `La fonction Govern est nouvelle en 2.0 et souvent sous-investie, alors qu’elle conditionne tout le reste.`,
+    `Cadre volontaire et non prescriptif : nécessite d’être décliné concrètement (ex. via CIS Controls pour le « comment »).`,
+    `Bien choisir un Tier cible réaliste — viser « Adaptatif » partout est coûteux et rarement nécessaire.`,
+  ],
+  diagram:{type:'banner-row', nodes:[
+    {title:'Govern (GV)', desc:'Gouvernance, gestion des risques, politiques, supply chain — fonction transverse'},
+    {title:'Identify', desc:'Comprendre les actifs et risques'},
+    {title:'Protect', desc:'Mesures de protection'},
+    {title:'Detect', desc:'Détection des événements'},
+    {title:'Respond', desc:'Réponse aux incidents'},
+    {title:'Recover', desc:'Reprise d’activité'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & sponsoring Govern', duree:'3 à 4 semaines', objectif:`Installer la fonction Govern comme socle avant de traiter les 5 autres fonctions.`,
+      jalons:[`Sponsor exécutif identifié (Comex/board) pour le pilotage du cadre.`,`Rôles et responsabilités de gouvernance cyber clarifiés (RSSI, DSI, Comex).`,`Appétence au risque et objectifs métier de haut niveau formalisés.`],
+      livrables:[`Note de cadrage Govern`,`Charte de gouvernance cyber`],
+      acteurs:[`Comex`,`RSSI`,`DSI`],
+      risques:[`Fonction Govern traitée comme accessoire alors qu’elle conditionne tout le reste.`]},
+    {phase:'Phase 1 — Profil actuel (Current Profile)', duree:'4 à 6 semaines', objectif:`Établir un état des lieux honnête de la posture cyber par fonction et catégorie.`,
+      jalons:[`Auto-évaluation réalisée par fonction (Govern, Identify, Protect, Detect, Respond, Recover).`,`Preuves collectées pour étayer chaque niveau déclaré.`,`Profil actuel consolidé et validé en comité sécurité.`],
+      livrables:[`Profil actuel documenté`],
+      acteurs:[`RSSI`,`SOC`,`DSI`,`Risk management`],
+      risques:[`Auto-évaluation optimiste, non étayée par des preuves concrètes.`]},
+    {phase:'Phase 2 — Profil cible & niveaux de maturité', duree:'3 à 4 semaines', objectif:`Définir où l’organisation doit se situer, de façon réaliste et justifiée.`,
+      jalons:[`Profil cible défini selon les risques et objectifs métier (pas par défaut au maximum).`,`Tier de maturité cible choisi (1 à 4) par fonction, avec justification.`,`Écarts (gap analysis) chiffrés entre profil actuel et cible.`],
+      livrables:[`Profil cible documenté`,`Analyse des écarts`],
+      acteurs:[`RSSI`,`Comex (validation du niveau d’ambition)`],
+      risques:[`Cible « Adaptatif » visée partout, coûteuse et rarement nécessaire.`]},
+    {phase:'Phase 3 — Plan d’action priorisé', duree:'2 à 3 semaines', objectif:`Transformer les écarts en feuille de route actionnable et budgétée.`,
+      jalons:[`Écarts priorisés selon le risque et la criticité métier.`,`Feuille de route pluriannuelle chiffrée et validée par le Comex.`,`Jalons de suivi définis pour chaque action.`],
+      livrables:[`Feuille de route NIST CSF`,`Budget associé`],
+      acteurs:[`RSSI`,`Comex`,`Contrôle de gestion`],
+      risques:[`Trop d’actions lancées en parallèle sans priorisation réelle.`]},
+    {phase:'Phase 4 — Déploiement par fonction', duree:'Variable, souvent pluriannuel', objectif:`Mettre en œuvre concrètement les actions sous le pilotage de Govern.`,
+      jalons:[`Actions Identify/Protect/Detect/Respond/Recover déployées selon la feuille de route.`,`Gestion des risques fournisseurs intégrée (volet Govern).`,`Avancement suivi par fonction et consolidé régulièrement.`],
+      livrables:[`Mesures et contrôles déployés par fonction`,`Suivi d’avancement`],
+      acteurs:[`RSSI`,`DSI`,`SOC`,`Achats (risques fournisseurs)`],
+      risques:[`Fonctions opérationnelles avancées en silo, sans cohérence Govern transverse.`]},
+    {phase:'Phase 5 — Reporting & révision continue', duree:'Continu', objectif:`Communiquer simplement avec le Comex et garder les profils à jour.`,
+      jalons:[`Reporting régulier au Comex/board en langage non technique.`,`Profils actuel et cible réévalués au moins annuellement.`,`Benchmark avec les pairs du secteur si disponible.`],
+      livrables:[`Tableau de bord de maturité cyber`,`Rapport annuel au Comex`],
+      acteurs:[`RSSI`,`Comex`],
+      risques:[`Communication trop technique, qui perd l’attention et le soutien du Comex.`]},
+  ],
+},
+{
+  id:'nis2', acronym:'NIS2', name:`NIS2 — Directive européenne cybersécurité (UE 2022/2555)`,
+  category:'conformite',
+  utilite:`La directive qui engage juridiquement les dirigeants et élargit fortement le périmètre réglementaire.`,
+  description:`Directive européenne élargissant fortement le nombre d’entités concernées (entités essentielles et importantes, une vingtaine de secteurs), imposant des obligations de gestion des risques, de notification des incidents, et une responsabilité directe des organes de direction. Transposition en cours dans les États membres (ANSSI en France).`,
+  objectifs:[
+    `Élever le niveau de cybersécurité collectif européen.`,
+    `Responsabiliser juridiquement les dirigeants (gouvernance engagée, formation obligatoire).`,
+    `Harmoniser les obligations de notification d’incidents.`,
+    `Renforcer la sécurité de la chaîne d’approvisionnement (supply chain).`,
+  ],
+  etapes:[
+    `<b>Déterminer son assujettissement</b> (secteur, taille, entité essentielle/importante) via les guides ANSSI.`,
+    `<b>Réaliser une analyse de risques</b> (compatible EBIOS RM) couvrant la chaîne d’approvisionnement.`,
+    `<b>Mettre en place les 10 mesures minimales</b> : gestion des risques, gestion des incidents, continuité d’activité, sécurité de la supply chain, sécurité du cycle de vie, évaluation d’efficacité, cyberhygiène/formation, cryptographie, sécurité RH/contrôle d’accès, authentification forte.`,
+    `<b>Mettre en place le processus de notification d’incident</b> : alerte précoce (24h), notification (72h), rapport final (1 mois) à l’autorité compétente.`,
+    `<b>Former et engager les organes de direction</b> sur leur responsabilité personnelle.`,
+    `<b>Se préparer aux contrôles et sanctions</b> (jusqu’à 10 M€ ou 2 % du CA mondial pour les entités essentielles).`,
+  ],
+  vigilance:[
+    `Le calendrier de transposition varie selon les pays — à vérifier régulièrement l’état d’avancement légal en France, sans attendre le texte définitif pour se préparer.`,
+    `La responsabilité personnelle des dirigeants change la donne : le RSSI doit outiller le Comex, pas seulement la DSI.`,
+    `Le périmètre élargi peut inclure des sous-traitants/fournisseurs jusqu’alors hors radar.`,
+    `Forte articulation nécessaire avec ISO 27001 et EBIOS RM — ne pas repartir de zéro.`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Qualification', desc:'Suis-je une entité essentielle/importante ?'},
+    {title:'Analyse de risques', desc:'Y compris chaîne d’approvisionnement'},
+    {title:'10 mesures minimales', desc:'Risques, incidents, PCA, supply chain…'},
+    {title:'Notification', desc:'24h / 72h / 1 mois'},
+    {title:'Gouvernance Comex', desc:'Responsabilité des dirigeants'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Qualification de l’assujettissement', duree:'2 à 4 semaines', objectif:`Déterminer précisément si et comment l’organisation est concernée.`,
+      jalons:[`Secteur d’activité et taille de l’organisation confrontés aux critères NIS2.`,`Statut probable déterminé (entité essentielle, importante, ou hors périmètre).`,`Guides et outils ANSSI consultés pour confirmer l’analyse.`],
+      livrables:[`Note de qualification NIS2`],
+      acteurs:[`RSSI`,`Juridique`,`Direction`],
+      risques:[`Sous-estimation du périmètre (filiales, activités secondaires concernées).`]},
+    {phase:'Phase 1 — Analyse de risques & gap analysis', duree:'6 à 10 semaines', objectif:`Mesurer l’écart entre l’existant et les exigences NIS2, chaîne d’approvisionnement comprise.`,
+      jalons:[`Analyse de risques menée (via EBIOS RM) incluant les fournisseurs critiques.`,`Écart avec les 10 mesures minimales évalué mesure par mesure.`,`Priorisation des écarts selon criticité et délai réglementaire.`],
+      livrables:[`Analyse de risques NIS2`,`Gap analysis des 10 mesures minimales`],
+      acteurs:[`RSSI`,`DSI`,`Achats (chaîne d’approvisionnement)`],
+      risques:[`Chaîne d’approvisionnement sous-évaluée alors qu’elle est explicitement dans le périmètre NIS2.`]},
+    {phase:'Phase 2 — Déploiement des 10 mesures minimales', duree:'6 à 18 mois selon maturité initiale', objectif:`Mettre en œuvre les mesures de gestion des risques exigées par la directive.`,
+      jalons:[`Mesures prioritaires déployées (gestion des risques, gestion des incidents, PCA, MFA).`,`Sécurité de la chaîne d’approvisionnement et du cycle de vie renforcée.`,`Formation et cyberhygiène généralisées à l’ensemble des collaborateurs.`],
+      livrables:[`Plan de mise en conformité NIS2`,`Preuves de déploiement des mesures`],
+      acteurs:[`RSSI`,`DSI`,`RH (formation)`,`Achats`],
+      risques:[`Délai de mise en conformité sous-estimé face à l’ampleur réelle des 10 mesures.`]},
+    {phase:'Phase 3 — Processus de notification d’incident', duree:'4 à 6 semaines', objectif:`Être capable de notifier un incident dans les délais réglementaires (24h/72h/1 mois).`,
+      jalons:[`Procédure de qualification rapide d’un incident notifiable formalisée.`,`Circuit de notification à l’autorité compétente (ANSSI) testé.`,`Articulation avec les fiches réflexes incident et la gestion de crise cyber vérifiée.`],
+      livrables:[`Procédure de notification d’incident NIS2`],
+      acteurs:[`RSSI`,`Juridique`,`Direction`],
+      risques:[`Délai de 24h intenable faute de procédure d’astreinte et de qualification rapide.`]},
+    {phase:'Phase 4 — Gouvernance & formation des dirigeants', duree:'Continu', objectif:`Engager réellement les organes de direction sur leur responsabilité personnelle.`,
+      jalons:[`Formation des dirigeants à la gestion des risques cyber réalisée.`,`Reporting régulier au Comex sur l’état de conformité NIS2.`,`Responsabilités de direction documentées (approbation des mesures, supervision).`],
+      livrables:[`Programme de formation des dirigeants`,`Tableau de bord de conformité NIS2`],
+      acteurs:[`Direction`,`RSSI`,`Juridique`],
+      risques:[`Dirigeants non formés, qui découvrent leur responsabilité personnelle lors d’un incident.`]},
+    {phase:'Phase 5 — Préparation aux contrôles', duree:'Continu', objectif:`Être prêt à démontrer la conformité lors d’un contrôle de l’autorité compétente.`,
+      jalons:[`Documentation de conformité organisée et facilement mobilisable.`,`Audit blanc réalisé pour anticiper un contrôle réel.`,`Plan de mise à jour continue face à l’évolution de la transposition française.`],
+      livrables:[`Dossier de conformité NIS2`,`Rapport d’audit blanc`],
+      acteurs:[`RSSI`,`Juridique`,`Direction`],
+      risques:[`Calendrier de transposition française qui évolue sans que l’organisation ne s’actualise.`]},
+  ],
+},
+{
+  id:'hygiene-informatique', acronym:'Hygiène ANSSI', name:`Guide d’hygiène informatique (ANSSI) — 42 mesures`,
+  category:'anssi',
+  utilite:`Le socle minimal gratuit et pragmatique — le meilleur point de départ avant, ou en complément, d’ISO 27001.`,
+  description:`Guide de référence publié par l’ANSSI, régulièrement actualisé, proposant 42 mesures concrètes et peu coûteuses organisées en grandes thématiques (sensibilisation, connaissance du SI, authentification, postes de travail, réseau, administration, nomadisme, supervision). Conçu pour toute organisation, en particulier les structures qui n’ont pas encore les moyens d’un SMSI complet.`,
+  objectifs:[
+    `Établir un socle minimal de sécurité avant d’aller plus loin.`,
+    `Démarrer vite, sans attendre la mise en place d’un SMSI complet.`,
+    `Prioriser des mesures de bon sens à fort impact et faible coût.`,
+    `Donner une référence commune et pédagogique à tous les collaborateurs.`,
+  ],
+  etapes:[
+    `<b>Diagnostic initial</b> : évaluer quelles mesures parmi les 42 sont déjà en place.`,
+    `<b>Prioriser</b> les mesures manquantes à fort impact (sauvegardes, authentification forte, cloisonnement réseau, mises à jour).`,
+    `<b>Déployer par vagues thématiques</b>, en commençant par les mesures les plus structurantes.`,
+    `<b>Sensibiliser l’ensemble des collaborateurs</b> au score obtenu et à l’objectif visé.`,
+    `<b>Réévaluer périodiquement</b> (au moins annuellement) et viser la couverture complète des mesures applicables.`,
+  ],
+  vigilance:[
+    `Ce guide est un socle, pas un aboutissement : insuffisant seul face à des enjeux réglementaires complexes (NIS2, OIV).`,
+    `Certaines mesures historiques méritent d’être complétées par des pratiques plus récentes (cloud, télétravail généralisé).`,
+    `Ne pas se contenter d’un score déclaratif : vérifier réellement l’application de chaque mesure.`,
+  ],
+  diagram:{type:'banner-row', nodes:[
+    {title:'42 mesures ANSSI', desc:'Socle minimal d’hygiène informatique, gratuit et pragmatique'},
+    {title:'Sensibiliser', desc:'Utilisateurs et direction'},
+    {title:'Authentifier', desc:'Mots de passe, MFA'},
+    {title:'Sécuriser les postes', desc:'Mises à jour, antivirus'},
+    {title:'Sécuriser le réseau', desc:'Cloisonnement, filtrage'},
+    {title:'Superviser', desc:'Journalisation, sauvegardes'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Autodiagnostic', duree:'1 à 2 semaines', objectif:`Savoir précisément où se situe l’organisation sur les 42 mesures.`,
+      jalons:[`Autodiagnostic réalisé mesure par mesure avec la DSI.`,`Score initial établi et partagé avec la direction.`,`Mesures critiques manquantes (sauvegardes, MFA, cloisonnement) identifiées en priorité.`],
+      livrables:[`Grille d’autodiagnostic complétée`,`Score initial documenté`],
+      acteurs:[`RSSI`,`DSI`],
+      risques:[`Autodiagnostic optimiste, non vérifié sur le terrain.`]},
+    {phase:'Phase 1 — Priorisation', duree:'1 semaine', objectif:`Classer les mesures manquantes par impact et facilité de mise en œuvre.`,
+      jalons:[`Mesures manquantes classées (quick wins vs chantiers structurants).`,`Plan de déploiement par vagues validé avec la DSI.`],
+      livrables:[`Plan de déploiement priorisé`],
+      acteurs:[`RSSI`,`DSI`],
+      risques:[`Vouloir tout déployer en même temps plutôt que par vagues.`]},
+    {phase:'Phase 2 — Déploiement par vagues', duree:'3 à 9 mois', objectif:`Mettre en œuvre concrètement les mesures prioritaires puis le reste du socle.`,
+      jalons:[`Sauvegardes, authentification forte et cloisonnement réseau déployés en priorité.`,`Mesures d’administration et de supervision déployées ensuite.`,`Score de couverture suivi à chaque vague.`],
+      livrables:[`Mesures déployées et documentées`,`Suivi de score de couverture`],
+      acteurs:[`DSI`,`RSSI`,`Équipes techniques`],
+      risques:[`Mesures déployées techniquement mais non maintenues dans la durée.`]},
+    {phase:'Phase 3 — Sensibilisation générale', duree:'Continu', objectif:`Faire de l’hygiène informatique un réflexe partagé par tous.`,
+      jalons:[`Supports pédagogiques adaptés à tous les publics diffusés.`,`Sessions de sensibilisation réalisées, y compris pour la direction.`],
+      livrables:[`Supports et campagnes de sensibilisation`],
+      acteurs:[`RSSI`,`RH / communication`],
+      risques:[`Sensibilisation ponctuelle, jamais répétée.`]},
+    {phase:'Phase 4 — Réévaluation périodique', duree:'Annuelle', objectif:`Maintenir et faire progresser le score de couverture dans la durée.`,
+      jalons:[`Autodiagnostic rejoué au moins une fois par an.`,`Nouvelles mesures ou évolutions du guide ANSSI intégrées.`],
+      livrables:[`Score de couverture actualisé`],
+      acteurs:[`RSSI`,`DSI`],
+      risques:[`Socle qui se dégrade silencieusement sans réévaluation régulière.`]},
+  ],
+},
+{
+  id:'secnumcloud', acronym:'SecNumCloud', name:`SecNumCloud (ANSSI) — Référentiel de qualification des prestataires cloud`,
+  category:'anssi',
+  utilite:`Le critère de confiance à exiger pour héberger des données sensibles ou réglementées dans le cloud.`,
+  description:`Référentiel d’exigences de l’ANSSI permettant de qualifier des offres cloud « de confiance » : exigences de sécurité technique élevées et critères de protection contre l’accès par une autorité étrangère non européenne (enjeu de souveraineté). Socle du dispositif français « Cloud de confiance ». Pertinent pour arbitrer le sourcing cloud des données sensibles ou soumises à une réglementation sectorielle.`,
+  objectifs:[
+    `Garantir un niveau de sécurité élevé et audité chez le prestataire cloud.`,
+    `Protéger contre l’accès par une autorité étrangère à des données sensibles.`,
+    `Sécuriser les choix de sourcing cloud pour les données critiques ou réglementées.`,
+    `Servir de critère objectif dans les appels d’offres cloud.`,
+  ],
+  etapes:[
+    `<b>Identifier les données et traitements</b> nécessitant un hébergement de confiance (sensibilité, réglementation sectorielle, souveraineté).`,
+    `<b>Intégrer SecNumCloud</b> comme critère dans la politique de sourcing cloud de l’organisation.`,
+    `<b>Vérifier la qualification réelle</b> du prestataire (décision de qualification officielle ANSSI) et son périmètre exact.`,
+    `<b>Contractualiser les garanties associées</b> : clauses de sécurité, localisation, réversibilité.`,
+    `<b>Auditer périodiquement</b> le maintien de la qualification du prestataire retenu.`,
+  ],
+  vigilance:[
+    `La qualification porte sur un périmètre de service précis : vérifier qu’il couvre bien le service réellement utilisé.`,
+    `L’offre qualifiée reste encore limitée comparée aux hyperscalers généralistes : à anticiper dans les plannings de sourcing.`,
+    `Ne pas confondre « hébergé en France/UE » et « qualifié SecNumCloud » — deux niveaux de garantie très différents.`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Identifier', desc:'Données sensibles nécessitant un hébergement de confiance'},
+    {title:'Exiger', desc:'SecNumCloud dans la politique de sourcing'},
+    {title:'Vérifier', desc:'Qualification officielle ANSSI du prestataire'},
+    {title:'Contractualiser', desc:'Clauses de sécurité, réversibilité'},
+    {title:'Auditer', desc:'Maintien de la qualification dans le temps'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cartographie des besoins de confiance', duree:'3 à 4 semaines', objectif:`Identifier précisément quelles données exigent ce niveau de garantie.`,
+      jalons:[`Données sensibles et réglementées cartographiées (santé, finance, secteur public…).`,`Niveau de criticité et exigences réglementaires associées déterminés.`],
+      livrables:[`Cartographie des besoins de confiance cloud`],
+      acteurs:[`RSSI`,`DPO`,`Juridique`],
+      risques:[`Besoin de confiance sous-estimé pour des données pourtant sensibles.`]},
+    {phase:'Phase 1 — Politique de sourcing cloud', duree:'2 à 3 semaines', objectif:`Formaliser SecNumCloud comme critère de choix selon la criticité des données.`,
+      jalons:[`Politique de sourcing cloud mise à jour avec le critère SecNumCloud.`,`Seuils de criticité déclenchant l’exigence définis.`],
+      livrables:[`Politique de sourcing cloud actualisée`],
+      acteurs:[`RSSI`,`Achats`,`DSI`],
+      risques:[`Politique théorique jamais appliquée concrètement dans les appels d’offres.`]},
+    {phase:'Phase 2 — Sélection & vérification du prestataire', duree:'Variable selon le marché', objectif:`Choisir un prestataire réellement qualifié sur le périmètre nécessaire.`,
+      jalons:[`Consultation lancée avec SecNumCloud comme critère de sélection.`,`Décision de qualification officielle ANSSI vérifiée pour le service précis visé.`],
+      livrables:[`Dossier de sélection du prestataire`],
+      acteurs:[`Achats`,`RSSI`,`DSI`],
+      risques:[`Confusion entre qualification de la société et qualification du service réellement souscrit.`]},
+    {phase:'Phase 3 — Contractualisation', duree:'4 à 8 semaines', objectif:`Sécuriser juridiquement et techniquement la relation avec le prestataire.`,
+      jalons:[`Clauses de sécurité, de localisation et de réversibilité négociées.`,`Sous-traitance ultérieure du prestataire encadrée contractuellement.`],
+      livrables:[`Contrat intégrant les garanties SecNumCloud`],
+      acteurs:[`Juridique`,`RSSI`,`Achats`],
+      risques:[`Réversibilité insuffisamment prévue → dépendance forte au prestataire (lock-in).`]},
+    {phase:'Phase 4 — Migration & suivi', duree:'Variable, puis annuel', objectif:`Basculer les données concernées puis vérifier le maintien de la qualification dans le temps.`,
+      jalons:[`Plan de migration des données concernées exécuté.`,`Maintien de la qualification du prestataire vérifié périodiquement.`,`Revue contractuelle annuelle réalisée.`],
+      livrables:[`Plan de migration exécuté`,`Suivi annuel de la qualification prestataire`],
+      acteurs:[`DSI`,`RSSI`],
+      risques:[`Qualification du prestataire expirée ou modifiée sans que l’organisation ne s’en aperçoive.`]},
+  ],
+},
+{
+  id:'gestion-crise-cyber', acronym:'Crise cyber ANSSI', name:`Crise d’origine cyber — Gestion opérationnelle et stratégique (ANSSI)`,
+  category:'anssi',
+  utilite:`Le cadre de gouvernance pour piloter une cyberattaque majeure, entre urgence technique et décisions stratégiques.`,
+  description:`Guide de l’ANSSI (coécrit avec le Club de la continuité d’activité et d’autres partenaires) structurant la gestion de crise cyber en deux volets articulés : le volet opérationnel (remédiation technique, SOC/CERT) et le volet stratégique (cellule de crise, décisions business, communication). Complète utilement les fiches réflexes techniques par une vision de gouvernance de crise.`,
+  objectifs:[
+    `Structurer une organisation de crise avant qu’elle ne soit nécessaire.`,
+    `Articuler clairement décisions techniques et décisions stratégiques/business.`,
+    `Préparer la communication de crise (interne, clients, autorités, médias).`,
+    `S’entraîner régulièrement via des exercices de crise réalistes.`,
+  ],
+  etapes:[
+    `<b>Définir l’organisation de crise</b> : cellule stratégique, cellule opérationnelle, rôles, astreintes.`,
+    `<b>Rédiger les plans</b> de gestion de crise cyber et de communication de crise.`,
+    `<b>Identifier les contacts clés</b> : CERT-FR, assurance cyber, prestataires qualifiés PRIS, autorités compétentes.`,
+    `<b>Organiser un exercice de gestion de crise</b> (table-top ou simulation complète).`,
+    `<b>Tirer les enseignements</b> et mettre à jour les plans en conséquence.`,
+    `<b>Répéter les exercices périodiquement</b>, au moins une fois par an.`,
+  ],
+  vigilance:[
+    `Une organisation de crise jamais entraînée échoue en situation réelle : l’exercice n’est pas optionnel.`,
+    `La communication de crise est souvent sous-préparée, alors qu’elle conditionne la confiance des clients et partenaires.`,
+    `Bien articuler avec les fiches réflexes techniques (CERT-FR) pour ne pas dupliquer ni opposer les rôles.`,
+  ],
+  diagram:{type:'flow', cyclic:true, nodes:[
+    {title:'Organisation', desc:'Cellules stratégique/opérationnelle, rôles, astreintes'},
+    {title:'Plans', desc:'Gestion de crise & communication'},
+    {title:'Contacts clés', desc:'CERT-FR, assurance, PRIS, autorités'},
+    {title:'Exercice', desc:'Simulation réaliste de crise cyber'},
+    {title:'Enseignements', desc:'Mise à jour des plans'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Diagnostic de préparation', duree:'3 à 4 semaines', objectif:`Mesurer objectivement le niveau de préparation actuel à une crise cyber.`,
+      jalons:[`Outil ANSSI de mesure de préparation aux crises cyber utilisé.`,`État des lieux partagé avec la direction.`],
+      livrables:[`Diagnostic de préparation à la crise cyber`],
+      acteurs:[`RSSI`,`Direction`],
+      risques:[`Diagnostic réalisé puis jamais suivi d’actions concrètes.`]},
+    {phase:'Phase 1 — Organisation de crise', duree:'4 à 6 semaines', objectif:`Définir qui fait quoi en cas de crise, avant que la crise ne survienne.`,
+      jalons:[`Cellule de crise stratégique et cellule opérationnelle constituées.`,`Rôles, suppléances et astreintes formalisés.`,`Annuaire de crise (internes et externes) constitué.`],
+      livrables:[`Organigramme de crise`,`Annuaire de crise`],
+      acteurs:[`Direction`,`RSSI`,`Communication`,`Juridique`],
+      risques:[`Rôles clés sans suppléant désigné → organisation fragile en cas d’absence.`]},
+    {phase:'Phase 2 — Plans de gestion & communication', duree:'6 à 8 semaines', objectif:`Documenter la conduite à tenir et les messages à préparer en amont.`,
+      jalons:[`Plan de gestion de crise cyber rédigé et validé par le Comex.`,`Plan de communication de crise préparé (éléments de langage, canaux).`,`Contacts clés (CERT-FR, assurance cyber, prestataires PRIS, autorités) recensés.`],
+      livrables:[`Plan de gestion de crise cyber`,`Plan de communication de crise`],
+      acteurs:[`RSSI`,`Direction`,`Communication`,`Juridique`],
+      risques:[`Plan rédigé trop théorique, inutilisable sous la pression d’une vraie crise.`]},
+    {phase:'Phase 3 — Exercice de gestion de crise', duree:'De 1 jour à plusieurs semaines de préparation', objectif:`Tester l’organisation et les plans en conditions proches du réel.`,
+      jalons:[`Scénario d’exercice réaliste construit (type rançongiciel, fuite de données…).`,`Exercice réalisé avec les cellules stratégique et opérationnelle.`,`Observateurs désignés pour capitaliser les constats.`],
+      livrables:[`Scénario d’exercice`,`Rapport d’observation`],
+      acteurs:[`Direction`,`RSSI`,`Communication`,`Toutes les fonctions impliquées`],
+      risques:[`Exercice trop confortable, qui ne challenge pas réellement l’organisation.`]},
+    {phase:'Phase 4 — Enseignements & mise à jour', duree:'2 à 3 semaines', objectif:`Transformer l’exercice en amélioration concrète des plans.`,
+      jalons:[`Retour d’expérience formalisé avec tous les participants.`,`Plans de gestion de crise et de communication mis à jour.`,`Actions correctives suivies jusqu’à leur clôture.`],
+      livrables:[`Retour d’expérience de l’exercice`,`Plans mis à jour`],
+      acteurs:[`RSSI`,`Direction`],
+      risques:[`Enseignements documentés mais jamais réellement intégrés aux plans.`]},
+    {phase:'Phase 5 — Entraînement périodique', duree:'Annuel', objectif:`Maintenir la préparation dans la durée, pas comme un exercice isolé.`,
+      jalons:[`Nouvel exercice programmé au moins une fois par an.`,`Scénarios variés pour couvrir différents types de crise.`],
+      livrables:[`Calendrier annuel d’exercices de crise`],
+      acteurs:[`RSSI`,`Direction`],
+      risques:[`Dispositif qui s’essouffle après le premier exercice, faute de récurrence.`]},
+  ],
+},
+];
+
+const SUGGESTIONS = [
+  {name:'CIS Controls v8', why:'Complément terrain de ISO 27002', desc:`18 contrôles priorisés, très concrets et opérationnels — excellent pour transformer une politique en actions techniques mesurables (IG1/IG2/IG3 selon la maturité).`},
+  {name:'ISO 22301 (PCA/BCM)', why:'Continuité d’activité', desc:`Système de management de la continuité d’activité — complète EBIOS RM, ISO 27001 et le guide de gestion de crise cyber ANSSI sur le volet résilience face aux scénarios de crise majeurs.`},
+  {name:'SOC 2', why:'Exigence clients SaaS/cloud', desc:`Référentiel américain (AICPA) très demandé par les clients de solutions SaaS — critères de confiance (sécurité, disponibilité, confidentialité, intégrité, vie privée).`},
+  {name:'DORA', why:'Résilience numérique finance (UE)', desc:`Règlement européen de résilience opérationnelle numérique pour le secteur financier — gestion des risques TIC, tests de résilience, surveillance des prestataires critiques.`},
+  {name:'PASSI / PDIS / PRIS (ANSSI)', why:'Qualifications des prestataires de sécurité', desc:`Référentiels d’exigences ANSSI pour qualifier les prestataires d’audit (PASSI), de détection d’incidents (PDIS) et de réponse à incident (PRIS) — utile pour sourcer des prestataires de confiance en cas de crise ou d’audit.`},
+  {name:'Homologation de sécurité (ANSSI/DINUM)', why:'Décision formelle d’acceptation du risque', desc:`Démarche par laquelle une autorité accepte formellement les risques résiduels d’un système d’information — souvent exigée réglementairement (secteur public, OIV/OSE), complète ISO 27005/EBIOS RM.`},
+  {name:'COSO / COSO ERM', why:'Dialogue avec l’audit interne et les risk managers', desc:`Cadre de contrôle interne et de gestion des risques d’entreprise — langage commun utile pour dialoguer avec les fonctions audit interne, finance et gestion des risques globaux.`},
+];
+
+/* =========================================================================
+   FICHES RÉFLEXES — gabarit d'action rapide en cas d'incident
+   Source principale : CERT-FR (ANSSI), séries CERTFR-20XX-RFX-XXX
+   (phases Qualification / Endiguement) + guides ANSSI grand public.
+   ========================================================================= */
+const REFLEXES = [
+{
+  id:'ransomware', name:`Rançongiciel (ransomware)`,
+  pitch:`Un chiffrement massif de fichiers avec demande de rançon — la crise la plus fréquente, et la plus dévastatrice si mal gérée dans les premières heures.`,
+  signes:[
+    `Fichiers soudainement illisibles ou renommés avec une extension inconnue.`,
+    `Note de rançon (fichier texte/HTML) présente dans de nombreux dossiers.`,
+    `Alertes EDR/antivirus en rafale sur plusieurs postes en même temps.`,
+    `Ralentissements soudains et chiffrement visible en cours sur le réseau.`,
+    `Sauvegardes soudainement inaccessibles ou elles-mêmes chiffrées.`,
+  ],
+  qualification:[
+    `Mesurer l’ampleur : combien de postes/serveurs touchés, quels systèmes critiques impactés.`,
+    `Identifier si possible la famille de rançongiciel (note de rançon, extension des fichiers).`,
+    `Vérifier l’état des sauvegardes : sont-elles saines, isolées, et exploitables ?`,
+    `Évaluer si des données ont été exfiltrées avant chiffrement (double extorsion, quasi systématique).`,
+  ],
+  dos:[
+    `Isoler immédiatement les machines infectées du réseau (câble réseau, wifi) sans les éteindre, pour préserver les preuves en mémoire.`,
+    `Couper les accès de sauvegarde pour protéger les sauvegardes encore saines.`,
+    `Activer la cellule de crise et prévenir le CERT-FR.`,
+    `Conserver les preuves : captures d’écran, note de rançon, échantillon du rançongiciel.`,
+    `Déposer plainte auprès des autorités compétentes.`,
+  ],
+  donts:[
+    `Payer la rançon : ne garantit ni la récupération ni l’absence de republication des données, et finance la criminalité.`,
+    `Éteindre les machines infectées sans analyse préalable : perte des preuves en mémoire.`,
+    `Reconnecter un système « nettoyé à la hâte » sans vérification complète.`,
+    `Communiquer publiquement avant validation des messages par la cellule de crise.`,
+  ],
+  contain:[
+    `Segmenter le réseau pour stopper toute propagation latérale en cours.`,
+    `Désactiver les comptes à privilèges potentiellement compromis.`,
+    `Bloquer les indicateurs de compromission connus sur SIEM/EDR/pare-feu.`,
+    `Isoler les sauvegardes restantes et vérifier leur intégrité avant toute restauration.`,
+  ],
+  escalade:[`CERT-FR (cert.cyber.gouv.fr)`,`Prestataire qualifié PRIS (renfort investigation/remédiation)`,`Assurance cyber`,`Dépôt de plainte (police/gendarmerie, cybermalveillance.gouv.fr pour les PME)`,`CNIL (si données personnelles exfiltrées)`,`Direction / Comex`],
+  remediation:[
+    `Éradiquer en repartant d’une image saine connue — jamais en « nettoyant » un système compromis.`,
+    `Restaurer depuis des sauvegardes saines et testées avant remise en production.`,
+    `Corriger le vecteur d’entrée initial avant toute remise en service.`,
+    `Mener un retour d’expérience complet et mettre à jour les plans de crise et fiches réflexes.`,
+  ],
+  source:`Guide ANSSI « Attaques par rançongiciels, tous concernés » ; fiche réflexe Cybermalveillance.gouv.fr (ACYMA) — cyber.gouv.fr`,
+},
+{
+  id:'phishing', name:`Hameçonnage (phishing)`,
+  pitch:`Le vecteur d’entrée le plus courant — un clic ou des identifiants saisis sur un site frauduleux peuvent ouvrir la porte à une compromission complète.`,
+  signes:[
+    `Signalement d’un collaborateur ayant cliqué un lien ou saisi ses identifiants sur un site suspect.`,
+    `Alertes de connexion depuis une localisation ou un appareil inhabituel.`,
+    `La messagerie d’un collaborateur envoie des emails suspects à son insu.`,
+    `Le filtre anti-spam/EDR remonte une campagne similaire sur plusieurs destinataires.`,
+  ],
+  qualification:[
+    `Identifier l’email/le lien concerné et la population touchée (destinataires, clics, saisies).`,
+    `Vérifier si des identifiants ont réellement été saisis sur le site frauduleux.`,
+    `Vérifier les connexions récentes sur le compte concerné (IP, appareil, horaires inhabituels).`,
+    `Déterminer si le compte compromis dispose de droits sensibles (finance, admin, données clients).`,
+  ],
+  dos:[
+    `Révoquer immédiatement les sessions actives et réinitialiser le mot de passe du compte concerné.`,
+    `Activer ou vérifier l’authentification multifacteur (MFA) sur le compte.`,
+    `Bloquer le domaine/l’URL frauduleuse sur la passerelle web et la messagerie.`,
+    `Rechercher et neutraliser les emails similaires encore présents dans d’autres boîtes.`,
+    `Alerter l’ensemble des collaborateurs si la campagne est large.`,
+  ],
+  donts:[
+    `Se contenter de supprimer l’email sans vérifier si des identifiants ont été saisis.`,
+    `Oublier de vérifier les règles de messagerie créées par l’attaquant (redirections, suppressions automatiques).`,
+    `Réutiliser le même mot de passe ailleurs lors de la réinitialisation.`,
+    `Minimiser un clic isolé sans vérifier les connexions associées au compte.`,
+  ],
+  contain:[
+    `Isoler ou suspendre temporairement le compte compromis en cas de doute fort.`,
+    `Vérifier l’absence de persistance : règles de messagerie, applications OAuth tierces, délégations de boîte.`,
+    `Surveiller les mouvements latéraux depuis le compte compromis.`,
+    `Renforcer le filtrage anti-hameçonnage pour bloquer la campagne en cours.`,
+  ],
+  escalade:[`CERT-FR (campagne ciblée/sophistiquée)`,`RSSI / SOC`,`Service informatique (révocation rapide)`,`CNIL (si données personnelles exposées)`,`Signalement phishing-initiative.fr / cybermalveillance.gouv.fr`],
+  remediation:[
+    `Rejouer une sensibilisation ciblée sur la population touchée.`,
+    `Renforcer les contrôles techniques (DMARC/DKIM/SPF, filtrage anti-hameçonnage, MFA généralisé).`,
+    `Tester régulièrement via des campagnes de phishing simulé.`,
+    `Documenter l’incident et mettre à jour les indicateurs de compromission.`,
+  ],
+  source:`CERT-FR / ANSSI — bonnes pratiques de réaction au hameçonnage — cyber.gouv.fr`,
+},
+{
+  id:'infostealer', name:`Compromission par infostealer`,
+  pitch:`Un maliciel qui vole discrètement identifiants, cookies et secrets stockés sur un poste — souvent découvert bien après l’infection, via la revente des données volées.`,
+  signes:[
+    `Alerte de threat intelligence signalant des identifiants de l’organisation en vente/publiés dans des logs d’infostealer.`,
+    `Connexions suspectes utilisant des cookies de session valides, sans authentification classique.`,
+    `Alertes EDR sur un comportement d’exfiltration de navigateur ou de gestionnaire de mots de passe.`,
+    `Détection d’un exécutable suspect téléchargé (logiciel craqué, pièce jointe piégée).`,
+  ],
+  qualification:[
+    `Identifier le ou les postes/comptes concernés à partir des logs retrouvés (source, date, étendue des identifiants).`,
+    `Déterminer l’ancienneté probable de l’infection (les identifiants volés peuvent être anciens).`,
+    `Recenser tous les comptes et services accessibles depuis le poste infecté (VPN, SSO, SaaS).`,
+    `Vérifier si des cookies de session ont permis un contournement du MFA.`,
+  ],
+  dos:[
+    `Isoler le poste infecté du réseau et prévoir son réimagage complet.`,
+    `Révoquer toutes les sessions actives et renouveler tous les secrets exposés (mots de passe, tokens, clés API).`,
+    `Forcer la réauthentification MFA sur tous les comptes concernés.`,
+    `Identifier le vecteur d’infection (site piraté, logiciel craqué, pièce jointe) pour le bloquer.`,
+  ],
+  donts:[
+    `Se contenter de changer le mot de passe sans invalider aussi les sessions/cookies actifs.`,
+    `Réutiliser le poste sans réimagage complet.`,
+    `Sous-estimer l’ancienneté de la fuite — vérifier l’historique des connexions depuis la date probable de vol.`,
+  ],
+  contain:[
+    `Bloquer les indicateurs de compromission connus (domaines C2, hash du maliciel) sur EDR/pare-feu.`,
+    `Surveiller l’usage anormal de tous les comptes identifiés comme exposés.`,
+    `Vérifier l’absence de mouvement latéral déjà effectué avec les identifiants volés.`,
+  ],
+  escalade:[`SOC / RSSI`,`CERT-FR (selon ampleur/sensibilité des comptes)`,`Juridique/DPO (si données de tiers exposées)`,`Threat intelligence (suivi de la fuite sur le darkweb)`],
+  remediation:[
+    `Réimager systématiquement tout poste identifié comme infecté.`,
+    `Renforcer la politique de gestion des secrets (gestionnaire de mots de passe d’entreprise, rotation régulière).`,
+    `Surveiller en continu les places de marché/logs d’infostealer pour détecter une nouvelle exposition.`,
+    `Sensibiliser sur les risques des logiciels non maîtrisés (cracks, extensions non vérifiées).`,
+  ],
+  source:`CERT-FR, fiches réflexes CERTFR-2026-RFX-001/002 « Compromission par Infostealer » — cert.cyber.gouv.fr`,
+},
+{
+  id:'equipement-bordure', name:`Compromission d’un équipement de bordure réseau`,
+  pitch:`VPN, pare-feu ou passerelle exposée sur Internet compromis — un point d’entrée critique qui peut donner accès à tout le réseau interne.`,
+  signes:[
+    `Connexions VPN depuis des IP ou géolocalisations inhabituelles.`,
+    `Logs d’administration montrant des modifications de configuration non planifiées.`,
+    `Alerte CERT-FR/éditeur sur une vulnérabilité critique affectant l’équipement.`,
+    `Comptes de service ou comptes administrateurs apparus sans justification.`,
+    `Trafic sortant anormal depuis l’équipement lui-même.`,
+  ],
+  qualification:[
+    `Identifier l’équipement concerné (modèle, version, rôle dans l’architecture) et sa criticité.`,
+    `Vérifier si une vulnérabilité connue et activement exploitée est en cause (CVE, alerte CERT-FR).`,
+    `Analyser les journaux d’authentification et de configuration pour dater la compromission.`,
+    `Déterminer si l’équipement a servi de rebond vers le réseau interne.`,
+  ],
+  dos:[
+    `Couper l’accès de l’équipement à Internet le temps de l’investigation, si la continuité d’activité le permet.`,
+    `Changer tous les secrets exposés (certificats, clés, mots de passe d’administration) en les considérant compromis.`,
+    `Appliquer en urgence le correctif de sécurité si une vulnérabilité connue est en cause.`,
+    `Analyser les journaux pour détecter tout rebond déjà effectué vers le réseau interne.`,
+  ],
+  donts:[
+    `Se contenter d’un redémarrage de l’équipement en pensant que cela suffit à éradiquer la compromission.`,
+    `Considérer l’équipement comme fiable avant une réinitialisation complète et une mise à jour.`,
+    `Réutiliser des certificats ou clés potentiellement exposés.`,
+  ],
+  contain:[
+    `Segmenter le réseau interne pour limiter la portée d’un rebond déjà effectué.`,
+    `Surveiller activement les comptes et systèmes accessibles depuis cet équipement.`,
+    `Bloquer les indicateurs de compromission connus liés à la vulnérabilité exploitée.`,
+  ],
+  escalade:[`CERT-FR (surtout si équipement largement déployé)`,`Éditeur de l’équipement (correctif/support)`,`Prestataire qualifié PRIS (investigation poussée)`,`Direction (impact sur la continuité d’activité)`],
+  remediation:[
+    `Réinitialiser entièrement l’équipement (configuration, certificats, comptes) après éradication confirmée.`,
+    `Mettre en place une politique de mise à jour accélérée pour les équipements de bordure.`,
+    `Renforcer la supervision de ces équipements (logs centralisés, alerting dédié).`,
+    `Revoir l’exposition minimale nécessaire sur Internet (durcissement, restriction d’accès par IP).`,
+  ],
+  source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-001/002 « Compromission d’un équipement de bordure réseau » — cert.cyber.gouv.fr`,
+},
+{
+  id:'tenant-cloud', name:`Compromission d’un tenant cloud (Microsoft 365 / Azure)`,
+  pitch:`Un environnement cloud d’identité et de productivité compromis — un attaquant dans Microsoft 365/Azure peut accéder à l’ensemble des services qui en dépendent.`,
+  signes:[
+    `Connexions depuis une localisation/appareil inhabituel sur des comptes à privilèges.`,
+    `Création inattendue d’applications OAuth, de règles de redirection de messagerie ou de nouveaux comptes administrateurs.`,
+    `Alertes natives du fournisseur (Entra ID Protection, Defender for Cloud) signalant une activité à risque.`,
+    `Modification inattendue des politiques de sécurité (accès conditionnel, MFA désactivé pour un utilisateur).`,
+  ],
+  qualification:[
+    `Identifier les comptes et rôles compromis (utilisateur simple vs administrateur global).`,
+    `Recenser les actions effectuées par l’attaquant depuis l’obtention de l’accès (journal d’audit unifié).`,
+    `Déterminer le vecteur d’entrée (hameçonnage, infostealer, mot de passe réutilisé, application tierce malveillante).`,
+    `Évaluer l’étendue des données accessibles depuis le tenant (messagerie, SharePoint/OneDrive, Teams).`,
+  ],
+  dos:[
+    `Révoquer immédiatement toutes les sessions actives des comptes compromis et réinitialiser leurs secrets.`,
+    `Désactiver ou supprimer les applications OAuth et règles de messagerie suspectes créées par l’attaquant.`,
+    `Renforcer temporairement les politiques d’accès conditionnel (bloquer les connexions à risque, MFA partout).`,
+    `Isoler ou suspendre en priorité absolue les comptes administrateurs globaux suspects.`,
+  ],
+  donts:[
+    `Se limiter au changement de mot de passe sans révoquer les sessions et jetons actifs.`,
+    `Ignorer les applications tierces autorisées (consentement OAuth) — vecteur de persistance discret et fréquent.`,
+    `Restaurer les droits d’un compte administrateur sans vérifier qu’il n’a pas créé d’autres accès cachés.`,
+  ],
+  contain:[
+    `Auditer tous les comptes à privilèges du tenant pour détecter une persistance additionnelle.`,
+    `Vérifier les délégations de boîtes mail et règles de transfert sur l’ensemble du tenant, pas uniquement le compte identifié.`,
+    `Geler temporairement la création de nouveaux comptes administrateurs et applications.`,
+  ],
+  escalade:[`Support cloud du fournisseur (investigation et restauration)`,`CERT-FR (selon ampleur)`,`RSSI / SOC`,`DPO (si données personnelles exposées)`,`Prestataire PRIS (investigation forensique cloud)`],
+  remediation:[
+    `Réaliser un audit complet des droits et configurations du tenant (principe du moindre privilège).`,
+    `Déployer l’authentification multifacteur sans exception, y compris pour les comptes de service.`,
+    `Mettre en place une supervision continue des journaux d’audit cloud (SIEM intégré).`,
+    `Revoir la politique de consentement aux applications tierces (OAuth).`,
+  ],
+  source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-003/004 « Compromission d’un tenant Azure » — cert.cyber.gouv.fr`,
+},
+{
+  id:'compromission-tiers', name:`Compromission d’un tiers (fournisseur ou prestataire)`,
+  pitch:`Un fournisseur, prestataire ou partenaire connecté à votre SI est compromis — le risque se propage par la confiance et les accès accordés, pas par une faille chez vous.`,
+  signes:[
+    `Notification reçue du tiers lui-même signalant un incident de sécurité.`,
+    `Connexions ou flux inhabituels provenant des accès accordés au tiers (VPN, API, compte de service).`,
+    `Threat intelligence ou presse signalant la compromission du prestataire.`,
+    `Comportement anormal détecté sur un compte ou une interface utilisée par le tiers.`,
+  ],
+  qualification:[
+    `Identifier précisément les accès et données accordés au tiers compromis (comptes, API, VPN, partages).`,
+    `Évaluer si ces accès ont été utilisés de façon anormale depuis la compromission supposée.`,
+    `Obtenir du tiers un rapport factuel sur l’ampleur et la nature de sa compromission.`,
+    `Déterminer si des données de votre organisation étaient hébergées ou traitées par le tiers.`,
+  ],
+  dos:[
+    `Suspendre immédiatement les accès accordés au tiers (comptes, VPN, clés API) le temps d’investiguer.`,
+    `Demander formellement au tiers un rapport d’incident et les indicateurs de compromission connus.`,
+    `Vérifier l’intégralité des journaux de connexion/activité associés aux accès du tiers.`,
+    `Activer la cellule de crise si des données sensibles ou un accès large sont concernés.`,
+  ],
+  donts:[
+    `Se fier uniquement aux assurances verbales du tiers sans vérification technique de vos propres journaux.`,
+    `Réactiver les accès du tiers sans confirmation que sa compromission est éradiquée.`,
+    `Négliger les obligations contractuelles et réglementaires (notification RGPD si sous-traitant de données).`,
+  ],
+  contain:[
+    `Cloisonner davantage les accès accordés aux tiers en général (moindre privilège, accès temporaires).`,
+    `Surveiller étroitement toute activité résiduelle liée aux accès du tiers concerné.`,
+    `Vérifier l’absence de mouvement latéral déjà réalisé via ces accès.`,
+  ],
+  escalade:[`RSSI / SOC`,`Juridique / achats (clauses contractuelles, responsabilités)`,`DPO (notification CNIL possible selon le rôle du tiers)`,`CERT-FR (si le tiers est largement utilisé)`],
+  remediation:[
+    `Réviser la cartographie des accès tiers et renforcer leur cloisonnement (comptes dédiés, accès limités dans le temps, MFA obligatoire).`,
+    `Intégrer une clause d’audit de sécurité et de notification d’incident dans les contrats fournisseurs.`,
+    `Inclure systématiquement les tiers critiques dans l’analyse de risques (EBIOS RM, atelier 3) et le périmètre NIS2 le cas échéant.`,
+    `Mettre à jour la cartographie de la chaîne d’approvisionnement.`,
+  ],
+  source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-005/006 « Compromission d’un Tiers » — cert.cyber.gouv.fr`,
+},
+{
+  id:'fuite-donnees', name:`Fuite de données`,
+  pitch:`Des données sensibles ou personnelles se sont retrouvées accessibles ou divulguées en dehors de l’organisation — l’urgence est de qualifier vite pour respecter les délais réglementaires.`,
+  signes:[
+    `Signalement externe (chercheur, client, presse, dark web) d’un jeu de données attribué à l’organisation.`,
+    `Alerte de threat intelligence sur une publication de données sur un forum ou une marketplace.`,
+    `Découverte interne d’un accès mal configuré exposant des données (bucket cloud ouvert, partage mal restreint).`,
+    `Alerte DLP sur un transfert massif et inhabituel de données.`,
+  ],
+  qualification:[
+    `Déterminer la nature des données concernées (personnelles, santé, financières, secrets industriels) et leur volume.`,
+    `Identifier la source de la fuite (erreur de configuration, exfiltration, erreur humaine, tiers).`,
+    `Évaluer le risque réel pour les personnes concernées si données personnelles (critères de gravité CNIL).`,
+    `Dater le début de l’exposition pour déterminer la fenêtre de risque et les obligations de délai.`,
+  ],
+  dos:[
+    `Couper l’accès ou corriger immédiatement la source de l’exposition (fermer le partage, corriger la configuration, isoler le système).`,
+    `Conserver les preuves de l’exposition (captures, logs d’accès) pour l’analyse et la notification.`,
+    `Qualifier rapidement avec le DPO si des données personnelles sont concernées (délai de 72h pour la CNIL si risque avéré).`,
+    `Informer la direction et activer la cellule de crise si le volume ou la sensibilité est élevé.`,
+  ],
+  donts:[
+    `Attendre d’avoir toutes les réponses avant de commencer la qualification réglementaire — le délai de 72h court dès la connaissance de l’incident.`,
+    `Communiquer publiquement avant d’avoir qualifié précisément l’ampleur réelle.`,
+    `Supprimer par précipitation les preuves techniques de l’exposition en voulant corriger trop vite.`,
+  ],
+  contain:[
+    `Vérifier qu’aucune autre copie ou publication des données ne subsiste (recherche web/dark web si pertinent).`,
+    `Auditer les accès similaires pour écarter une exposition plus large que celle détectée.`,
+    `Révoquer les accès ou identifiants qui auraient permis l’exfiltration si un attaquant est en cause.`,
+  ],
+  escalade:[`DPO (pilote de la qualification RGPD)`,`CERT-FR (si l’origine est une cyberattaque)`,`CNIL (notification sous 72h si risque avéré)`,`Personnes concernées (si risque élevé)`,`RSSI / SOC (investigation technique)`],
+  remediation:[
+    `Corriger durablement la cause racine (configuration, processus, contrôle d’accès) et vérifier l’absence de cas similaires ailleurs.`,
+    `Documenter l’incident dans le registre des violations tenu par le DPO, même sans notification à la CNIL.`,
+    `Renforcer les contrôles de prévention (DLP, revue des accès, chiffrement) sur le périmètre concerné.`,
+    `Communiquer de façon transparente et maîtrisée selon le plan de communication de crise.`,
+  ],
+  source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-007/008 « Fuite de données » — cert.cyber.gouv.fr ; articles 33-34 du RGPD`,
+},
+];
+
+/* =========================================================================
+   TABLEAU DE CORRESPONDANCE — vue pédagogique inter-référentiels
+   ========================================================================= */
+const CORRESPONDANCE = {
+  frameworks:['COBIT','ISO 27001','ISO 27002','NIST CSF 2.0','EBIOS RM','MITRE ATT&CK','RGPD / DPO','NIS2','Hygiène ANSSI'],
+  rows:[
+    {domain:`Gouvernance & pilotage`, cells:[
+      `EDM — Évaluer, Orienter, Surveiller`,`Clause 5 — Leadership & politique SSI`,`Contrôles organisationnels (5.1-5.4)`,
+      `Fonction Govern (GV)`,`Atelier 1 — Cadrage`,`—`,`Gouvernance & accountability`,`Responsabilité des organes de direction`,`Direction impliquée, politique de sécurité`]},
+    {domain:`Gestion des risques`, cells:[
+      `APO12 — Gérer les risques`,`Clause 6 — Appréciation des risques`,`Renvoi à ISO 27005`,
+      `Fonction Identify (ID)`,`Méthode complète (5 ateliers)`,`Alimente l’atelier 4 (scénarios)`,`AIPD (analyse d’impact)`,`Analyse de risques obligatoire`,`Connaître le système d’information`]},
+    {domain:`Identités & accès`, cells:[
+      `DSS05 — Gérer les services de sécurité`,`Annexe A — thème technologique`,`Contrôles 5.15-5.18, 8.2-8.5`,
+      `Protect (PR.AA)`,`Mesure du socle de sécurité`,`Accès initial, élévation de privilèges`,`Contrôle d’accès aux données`,`Authentification forte (MFA)`,`Authentifier (mesures 5-13)`]},
+    {domain:`Protection des données / vie privée`, cells:[
+      `APO14 — Gérer les données`,`Contrôle 5.34 — Vie privée`,`Contrôle 5.34`,
+      `Protect (PR.DS)`,`Valeurs métier sensibles (atelier 1)`,`Exfiltration (tactique)`,`Cœur du référentiel`,`Articulation avec le RGPD`,`—`]},
+    {domain:`Sécurité des tiers / supply chain`, cells:[
+      `APO10 — Gérer les fournisseurs`,`Contrôles 5.19-5.23`,`Relations fournisseurs (5.19-5.23)`,
+      `Govern (GV.SC)`,`Atelier 3 — Écosystème`,`Compromission de la chaîne d’appro.`,`Clauses sous-traitants (art. 28)`,`Exigence explicite (mesure minimale)`,`—`]},
+    {domain:`Détection & réponse aux incidents`, cells:[
+      `DSS02/DSS03 — Incidents & problèmes`,`Contrôles 5.24-5.28`,`Gestion des incidents (5.24-5.28)`,
+      `Fonctions Detect & Respond`,`Scénarios opérationnels (atelier 4)`,`Cœur du référentiel (TTP)`,`Notification de violation (72h)`,`Notification 24h / 72h / 1 mois`,`Superviser, administrer`]},
+    {domain:`Continuité d’activité`, cells:[
+      `DSS04 — Gérer la continuité`,`Contrôles 5.29-5.30`,`Continuité de la sécurité (5.29-5.30)`,
+      `Fonction Recover (RC)`,`Événements redoutés (atelier 1)`,`Impact (tactique)`,`—`,`Mesure minimale (PCA)`,`Sauvegardes, résilience`]},
+    {domain:`Sensibilisation & facteur humain`, cells:[
+      `APO07 — Gérer les ressources humaines`,`Contrôles 6.1-6.8 (thème personnes)`,`Thème Personnes (8 mesures)`,
+      `Govern (GV.RR), Protect (PR.AT)`,`Facteur humain dans les scénarios`,`Hameçonnage (accès initial)`,`Sensibilisation privacy by design`,`Cyberhygiène & formation`,`Sensibiliser (mesures 1-4)`]},
+    {domain:`Cryptographie & protection technique`, cells:[
+      `APO03/BAI — Architecture & solutions`,`Contrôles 8.24-8.26`,`Cryptographie (8.24-8.26)`,
+      `Protect (PR.DS)`,`Mesures du socle de sécurité`,`Évasion de défense`,`Mesure recommandée (art. 32)`,`Cryptographie — mesure minimale`,`Sécuriser postes et réseau`]},
+    {domain:`Conformité & audit`, cells:[
+      `MEA — Surveiller, Évaluer, auditer`,`Clause 9 — Évaluation des performances`,`Revue de conformité (5.35-5.36)`,
+      `Profils actuel/cible, Tiers`,`Atelier 5 — Suivi du traitement`,`Purple team / validation`,`Audit de conformité DPO`,`Préparation aux contrôles`,`Réévaluation périodique du score`]},
+  ],
+};
+
+/* =========================================================================
+   GLOSSAIRE TECHNIQUE — vulgarisation des briques d'infrastructure
+   ========================================================================= */
+const GLOSSARY_TECH = [
+  {id:'lan', acronym:'LAN', name:'Local Area Network — réseau local', group:'Réseau & infrastructure',
+    def:`Réseau informatique interne à un même site (bureau, agence, usine) : postes, imprimantes et serveurs y sont reliés par câble ou Wi-Fi, avec un débit élevé et une latence faible. C'est le « territoire » que l'entreprise maîtrise directement, par opposition à Internet.`,
+    rssi:`Périmètre de confiance par défaut — à ne pas laisser « plat » : le segmenter en VLAN limite la propagation d'un attaquant déjà entré (mouvement latéral).`},
+  {id:'wan', acronym:'WAN', name:'Wide Area Network — réseau étendu', group:'Réseau & infrastructure',
+    def:`Réseau qui relie entre eux des sites géographiquement distants (agences, filiales, datacenters, cloud, Internet), via des liens opérateurs (fibre, MPLS, 4G/5G) ou des tunnels VPN.`,
+    rssi:`Chaque liaison WAN est une porte d'entrée/sortie à surveiller — chiffrement systématique des flux et contrôle strict des accès qui transitent par ces liens.`},
+  {id:'switch', acronym:'Switch', name:'Commutateur réseau', group:'Réseau & infrastructure',
+    def:`Équipement qui interconnecte les postes, serveurs et autres équipements d'un même réseau local, en aiguillant chaque trame vers le bon port selon l'adresse de destination (MAC/IP).`,
+    rssi:`Un switch mal segmenté (pas de VLAN, ports inutilisés actifs) facilite les déplacements latéraux d'un attaquant déjà présent sur le LAN — durcissement et inventaire des ports à prévoir.`},
+  {id:'firewall', acronym:'Firewall', name:'Pare-feu', group:'Réseau & infrastructure',
+    def:`Équipement ou logiciel qui filtre le trafic réseau entrant et sortant selon des règles (adresses, ports, protocoles, parfois contenu applicatif), le plus souvent positionné à la frontière entre le LAN et le WAN/Internet.`,
+    rssi:`Première ligne de défense périmétrique, mais insuffisante seule : les règles doivent être revues régulièrement (durcissement) et complétées par de la détection (EDR/XDR) côté postes et serveurs.`},
+  {id:'vpn', acronym:'VPN', name:'Virtual Private Network — réseau privé virtuel', group:'Réseau & infrastructure',
+    def:`Tunnel chiffré qui permet à un utilisateur distant (télétravail) ou à un site distant de rejoindre le réseau de l'entreprise comme s'il y était physiquement connecté, en passant par Internet de façon sécurisée.`,
+    rssi:`Un VPN mal configuré (pas de MFA, accès trop large une fois connecté) devient une porte d'entrée directe sur le LAN — fréquemment exploité comme vecteur de compromission initiale : à surveiller et durcir en priorité.`},
+  {id:'dmz', acronym:'DMZ', name:'DeMilitarized Zone — zone démilitarisée', group:'Réseau & infrastructure',
+    def:`Sous-réseau isolé, placé entre Internet et le LAN interne, qui héberge les services devant être accessibles depuis l'extérieur (site web, serveur de messagerie) sans exposer directement le réseau interne.`,
+    rssi:`Permet de contenir la compromission d'un service exposé sans qu'elle ne se propage automatiquement au LAN — à condition qu'aucun flux direct DMZ → LAN ne reste ouvert sans contrôle.`},
+  {id:'vlan', acronym:'VLAN', name:'Virtual LAN — réseau local virtuel', group:'Réseau & infrastructure',
+    def:`Découpage logique d'un même réseau physique en plusieurs sous-réseaux cloisonnés (ex. postes utilisateurs, serveurs, VoIP, invités), géré au niveau du switch sans câblage séparé.`,
+    rssi:`Outil de segmentation n°1 pour limiter les mouvements latéraux — un réseau « plat » (sans VLAN) laisse un attaquant entré sur un simple poste atteindre directement les serveurs sensibles.`},
+  {id:'dns', acronym:'DNS', name:'Domain Name System — système de noms de domaine', group:'Réseau & infrastructure',
+    def:`Service qui traduit les noms de domaine lisibles (ex. monentreprise.fr) en adresses IP utilisées par les machines pour communiquer entre elles.`,
+    rssi:`Cible fréquente d'attaques (DNS spoofing, tunneling pour exfiltrer des données, domaines de phishing imitant la marque) — la supervision des requêtes DNS est une source de détection précieuse et souvent négligée.`},
+  {id:'serveur', acronym:'Serveur', name:'Serveur', group:'Systèmes & identité',
+    def:`Machine physique ou virtuelle qui héberge des services partagés consommés par les postes clients du réseau : fichiers, messagerie, applications métier, bases de données, annuaire, etc.`,
+    rssi:`Actif critique à inventorier et durcir en priorité (correctifs, droits d'accès, sauvegardes testées) : sa compromission impacte souvent de nombreux utilisateurs d'un seul coup.`},
+  {id:'ad', acronym:'AD', name:'Active Directory', group:'Systèmes & identité',
+    def:`Service d'annuaire (Microsoft) qui centralise l'authentification et les droits des utilisateurs, postes et serveurs d'une organisation : comptes, groupes, stratégies de sécurité (GPO).`,
+    rssi:`Cible n°1 des attaquants (élévation de privilèges, mouvement latéral, compromission de comptes à privilèges) — sa protection (tiering des comptes admin, surveillance, durcissement) doit être une priorité absolue du RSSI.`},
+  {id:'iam', acronym:'IAM', name:'Identity and Access Management — gestion des identités et des accès', group:'Systèmes & identité',
+    def:`Ensemble des processus et outils qui définissent qui est chaque utilisateur, quels droits il possède, et qui les font évoluer tout au long de son parcours (arrivée, changement de poste, départ).`,
+    rssi:`Pilier de la maîtrise des accès — un IAM mal maîtrisé laisse s'accumuler des droits obsolètes (« privilege creep »), premier facteur de risque en cas de compromission de compte.`},
+  {id:'mfa', acronym:'MFA', name:'Multi-Factor Authentication — authentification multifacteur', group:'Systèmes & identité',
+    def:`Authentification combinant au moins deux facteurs de nature différente (ce que l'on sait — mot de passe, ce que l'on possède — téléphone/clé, ce que l'on est — biométrie) pour valider une identité.`,
+    rssi:`Mesure la plus efficace et la moins coûteuse contre le vol d'identifiants — à imposer en priorité sur les accès distants (VPN), la messagerie et les comptes à privilèges.`},
+  {id:'sso', acronym:'SSO', name:'Single Sign-On — authentification unique', group:'Systèmes & identité',
+    def:`Mécanisme qui permet à un utilisateur de s'authentifier une seule fois pour accéder ensuite, sans ressaisir ses identifiants, à plusieurs applications ou services de l'organisation.`,
+    rssi:`Simplifie l'expérience utilisateur et centralise la politique d'accès, mais concentre aussi le risque : la compromission du compte SSO ouvre toutes les portes — à protéger impérativement par du MFA.`},
+  {id:'pam', acronym:'PAM', name:'Privileged Access Management — gestion des accès à privilèges', group:'Systèmes & identité',
+    def:`Solution dédiée à la gestion des comptes à hauts privilèges (administrateurs, comptes de service) : coffre-fort de mots de passe, sessions enregistrées, élévation temporaire de droits.`,
+    rssi:`Les comptes à privilèges (notamment sur l'AD) sont la cible prioritaire des attaquants avancés — un PAM réduit fortement leur surface d'exposition et trace leur usage.`},
+  {id:'edr', acronym:'EDR', name:'Endpoint Detection & Response', group:'Détection & réponse',
+    def:`Agent logiciel installé sur les postes et serveurs (les « endpoints ») qui surveille en continu leur comportement, détecte les activités suspectes et permet d'isoler ou de neutraliser à distance une machine compromise.`,
+    rssi:`Remplace et complète l'antivirus classique par une détection comportementale — essentiel pour repérer un rançongiciel ou un mouvement latéral en cours d'exécution, pas seulement une signature connue.`},
+  {id:'xdr', acronym:'XDR', name:'Extended Detection & Response', group:'Détection & réponse',
+    def:`Extension de l'EDR qui corrèle les signaux de plusieurs sources (postes, réseau, cloud, messagerie) au sein d'une même plateforme, pour une détection et une réponse plus globales et plus rapides qu'avec des outils cloisonnés.`,
+    rssi:`Donne une vision transverse que l'EDR seul n'a pas — particulièrement utile pour détecter des attaques qui combinent plusieurs vecteurs (poste + messagerie + cloud) en même temps.`},
+  {id:'siem', acronym:'SIEM', name:'Security Information and Event Management', group:'Détection & réponse',
+    def:`Plateforme qui centralise les journaux (logs) de l'ensemble du système d'information (postes, serveurs, réseau, applications) et les corrèle pour détecter des signaux faibles d'attaque.`,
+    rssi:`Sans une bonne couverture des sources (postes, AD, firewall, cloud...) et des règles de corrélation pertinentes, un SIEM génère surtout du bruit — son retour sur investissement dépend autant de l'ingénierie de détection que de l'outil.`},
+  {id:'soc', acronym:'SOC', name:'Security Operations Center — centre opérationnel de sécurité', group:'Détection & réponse',
+    def:`Équipe (interne ou externalisée) chargée de surveiller en continu les alertes de sécurité, de qualifier les incidents et de déclencher la réponse appropriée, généralement outillée par un SIEM/SOAR.`,
+    rssi:`La couverture 24/7 est le vrai enjeu — un SOC qui ne fonctionne qu'aux heures ouvrées laisse une large fenêtre d'exposition, exploitée par des attaquants qui agissent souvent nuits et week-ends.`},
+  {id:'idsips', acronym:'IDS / IPS', name:'Intrusion Detection / Prevention System', group:'Détection & réponse',
+    def:`Sonde positionnée sur le réseau qui analyse le trafic à la recherche de signatures ou de comportements connus d'attaque : l'IDS alerte (détection), l'IPS peut aussi bloquer automatiquement (prévention).`,
+    rssi:`Complète le firewall en inspectant le contenu du trafic autorisé — un IPS mal réglé peut aussi bloquer du trafic légitime (faux positifs) : à calibrer et superviser dans la durée.`},
+  {id:'soar', acronym:'SOAR', name:'Security Orchestration, Automation and Response', group:'Détection & réponse',
+    def:`Outil qui automatise une partie du traitement des alertes de sécurité (enrichissement, qualification, actions de confinement) en orchestrant plusieurs outils (EDR, firewall, annuaire) à partir de scénarios (« playbooks »).`,
+    rssi:`Permet à un SOC de tenir le volume d'alertes avec un effectif constant — son efficacité dépend de playbooks bien écrits et régulièrement testés, pas seulement de l'outil installé.`},
+  {id:'cloud-xaas', acronym:'SaaS / PaaS / IaaS', name:'Les modèles d’externalisation cloud', group:'Cloud & protection des données',
+    def:`Trois niveaux d'externalisation de l'infrastructure informatique chez un fournisseur cloud : IaaS (serveurs/stockage/réseau virtualisés), PaaS (plateforme d'exécution applicative), SaaS (application clé en main, ex. messagerie). Plus on monte vers le SaaS, plus le fournisseur gère la sécurité technique sous-jacente.`,
+    rssi:`Le modèle de responsabilité partagée doit être clarifié contrat par contrat — le client reste toujours responsable de la configuration, des accès et des données, quel que soit le niveau de service.`},
+  {id:'crypto-pki', acronym:'Chiffrement / PKI', name:'Chiffrement & infrastructure de clés publiques', group:'Cloud & protection des données',
+    def:`Le chiffrement rend une donnée illisible sans une clé ; la PKI (Public Key Infrastructure) est l'infrastructure qui émet, distribue et révoque les certificats numériques utilisés pour chiffrer les échanges et authentifier les parties (ex. HTTPS).`,
+    rssi:`Protège la confidentialité des données au repos et en transit, mais ne dispense pas de maîtriser les accès en amont — une donnée chiffrée reste lisible par qui détient la clé ou un accès légitime au système.`},
+  {id:'backup321', acronym:'Sauvegarde 3-2-1', name:'Règle de sauvegarde de référence', group:'Cloud & protection des données',
+    def:`Règle de référence pour la sauvegarde : au moins 3 copies des données, sur 2 supports différents, dont 1 copie hors site (ou déconnectée/immuable).`,
+    rssi:`Dernier rempart face à un rançongiciel — une sauvegarde accessible depuis le réseau de production peut être chiffrée par l'attaquant en même temps que les données originales : au moins une copie doit être isolée (air gap) et sa restaurabilité testée régulièrement.`},
+  {id:'dlp', acronym:'DLP', name:'Data Loss Prevention — prévention de la fuite de données', group:'Cloud & protection des données',
+    def:`Outils qui surveillent et peuvent bloquer la circulation de données sensibles identifiées (numéros de carte, données personnelles, documents classifiés) vers l'extérieur — messagerie, web, clé USB.`,
+    rssi:`Nécessite d'abord une classification claire des données sensibles pour être efficace ; sans cela, un DLP génère trop de faux positifs ou, à l'inverse, ne couvre pas les vrais risques.`},
+];
+
+/* =========================================================================
+   ICONS (inline SVG, sobres, sans dépendance externe)
+   ========================================================================= */
+const ICONS = {
+  home:`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11.5L12 4l8 7.5"/><path d="M6 10v9a1 1 0 001 1h3v-6h4v6h3a1 1 0 001-1v-9"/></svg>`,
+  target:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/></svg>`,
+  diagram:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>`,
+  steps:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h3M4 12h3M4 18h3"/><path d="M11 6h9M11 12h9M11 18h9"/></svg>`,
+  warn:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3L12 3z"/><line x1="12" y1="9.5" x2="12" y2="13.5"/><line x1="12" y1="16.3" x2="12" y2="16.4"/></svg>`,
+  arrow:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/></svg>`,
+  loop:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11A8 8 0 104.5 15"/><polyline points="20 5 20 11 14 11"/></svg>`,
+  down:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="4" x2="12" y2="18"/><polyline points="6 13 12 19 18 13"/></svg>`,
+  compass:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="15 9 13 13 9 15 11 11"/></svg>`,
+  map:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+  flash:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 4 14 11 14 10 22 20 9 13 9 13 2"/></svg>`,
+  phone:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .3 2 .6 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.5c.9.3 1.9.5 2.9.6a2 2 0 011.7 2z"/></svg>`,
+  search:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  shieldcheck:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6l7-3z"/><polyline points="9 12 11 14 15 10"/></svg>`,
+  copy:`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>`,
+  grid:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`,
+  clock:`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>`,
+};
+
+/* shapes for category markers in nav / chips */
+function shapeSVG(shape,color,size=8){
+  const s=size;
+  if(shape==='square') return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><rect width="10" height="10" rx="2" fill="${color}"/></svg>`;
+  if(shape==='hex') return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><polygon points="5,0 10,2.5 10,7.5 5,10 0,7.5 0,2.5" fill="${color}"/></svg>`;
+  if(shape==='triangle') return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><polygon points="5,0 10,10 0,10" fill="${color}"/></svg>`;
+  if(shape==='diamond') return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><polygon points="5,0 10,5 5,10 0,5" fill="${color}"/></svg>`;
+  if(shape==='plus') return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><rect x="4" y="0" width="2" height="10" rx="1" fill="${color}"/><rect x="0" y="4" width="10" height="2" rx="1" fill="${color}"/></svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="${color}"/></svg>`;
+}
+
+/* =========================================================================
+   RENDER: sidebar nav
+   ========================================================================= */
+function renderNav(){
+  const nav = document.getElementById('nav');
+  let html = `<div class="nav-home" data-route="dashboard">${ICONS.home}<span>Vue d’ensemble</span></div>`;
+  CATEGORIES.forEach(c=>{
+    const items = DATA.filter(d=>d.category===c.key);
+    if(!items.length) return;
+    html += `<div class="nav-group" data-group="${c.key}">`;
+    html += `<div class="nav-group-label">${c.label}</div>`;
+    items.forEach(d=>{
+      html += `<div class="nav-item" data-route="${d.id}" data-search="${(d.acronym+' '+d.name).toLowerCase()}">
+        <span class="nav-dot"></span>
+        <span class="nav-item-label">${d.acronym}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  if(REFLEXES.length){
+    html += `<div class="nav-group" data-group="reflexes">`;
+    html += `<div class="nav-group-label">Fiches réflexes — incident</div>`;
+    REFLEXES.forEach(r=>{
+      html += `<div class="nav-item" data-route="rfx-${r.id}" data-search="${('fiche reflexe '+r.name).toLowerCase()}">
+        <span class="nav-dot"></span><span class="nav-item-label">${r.name}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+  html += `<div class="nav-group" data-group="tools">
+    <div class="nav-group-label">Outils de pilotage</div>
+    <div class="nav-item" data-route="correspondances" data-search="tableau de correspondance matrice referentiels">
+      <span class="nav-dot"></span><span class="nav-item-label">Tableau de correspondance</span>
+    </div>
+  </div>`;
+  html += `<div class="nav-group" data-group="suggestions">
+    <div class="nav-group-label">Pistes complémentaires</div>
+    <div class="nav-item" data-route="suggestions" data-search="suggestions propositions cis controls iso 22301 soc2 dora">
+      <span class="nav-dot"></span><span class="nav-item-label">Suggestions</span>
+    </div>
+  </div>`;
+  html += `<div class="nav-group" data-group="glossaire">
+    <div class="nav-group-label">Repères techniques</div>
+    <div class="nav-item" data-route="glossaire-technique" data-search="glossaire technique edr xdr firewall switch serveur lan wan active directory ad reseau vpn dmz vlan dns iam mfa sso pam siem soc ids ips soar cloud saas paas iaas chiffrement pki sauvegarde dlp">
+      <span class="nav-dot"></span><span class="nav-item-label">Glossaire technique</span>
+    </div>
+  </div>`;
+  nav.innerHTML = html;
+
+  nav.querySelectorAll('[data-route]').forEach(el=>{
+    el.addEventListener('click', ()=>{ location.hash = el.dataset.route; closeMobileNav(); });
+  });
+  document.getElementById('nav-search').addEventListener('input', e=>{
+    const q = e.target.value.trim().toLowerCase();
+    nav.querySelectorAll('.nav-item').forEach(it=>{
+      it.classList.toggle('hidden', q && !it.dataset.search.includes(q));
+    });
+    nav.querySelectorAll('.nav-group').forEach(g=>{
+      const visible = g.querySelectorAll('.nav-item:not(.hidden)').length;
+      g.style.display = visible ? '' : 'none';
+    });
+  });
+}
+
+function setActiveNav(route){
+  document.querySelectorAll('.nav-home, .nav-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.route===route);
+  });
+}
+
+/* =========================================================================
+   RENDER: diagrams
+   ========================================================================= */
+function renderDiagram(spec){
+  if(spec.type==='flow'){
+    let nodes = spec.nodes.map(n=>`<div class="dnode"><div class="dn-title">${n.title}</div><div class="dn-desc">${n.desc}</div></div>`);
+    let flow = nodes.join(`<div class="dconn">${ICONS.arrow}</div>`);
+    const cyclicClass = spec.cyclic ? ' cyclic' : '';
+    const badge = spec.cyclic ? `<div class="cyclic-badge">${ICONS.loop} Boucle d’amélioration continue</div>` : '';
+    return `<div class="diagram-wrap"><div class="diagram-flow${cyclicClass}">${flow}</div>${badge}</div>`;
+  }
+  if(spec.type==='banner-row'){
+    const [banner, ...rest] = spec.nodes;
+    const row = rest.map(n=>`<div class="dnode"><div class="dn-title">${n.title}</div><div class="dn-desc">${n.desc}</div></div>`).join('');
+    return `<div class="diagram-wrap"><div class="diagram-banner">
+      <div class="dbanner"><div class="dn-title">${banner.title}</div><div class="dn-desc">${banner.desc}</div></div>
+      <div class="dconn-v">${ICONS.down}</div>
+      <div class="diagram-row">${row}</div>
+    </div></div>`;
+  }
+  if(spec.type==='matrix'){
+    const cols = spec.columns.map(c=>`<div class="mcol"><div class="mcol-head">${c.header}</div><ul>${c.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`).join('');
+    return `<div class="diagram-wrap"><div class="diagram-matrix">${cols}</div></div>`;
+  }
+  return '';
+}
+
+/* =========================================================================
+   RENDER: feuille de route de déploiement (niveau 2)
+   ========================================================================= */
+function renderRoadmap(roadmap, normId){
+  if(!roadmap || !roadmap.length) return '';
+  const timeline = roadmap.map((p,i)=>`
+    <div class="mt-item">
+      <div class="mt-dot" id="rm-mt-dot-${i}"></div>
+      <div class="mt-phase">${p.phase}</div>
+      <div class="mt-duree">${p.duree}</div>
+    </div>`).join('');
+  const phases = roadmap.map((p,i)=>`
+    <div class="phase">
+      <div class="phase-head">
+        <div class="phase-num">${i+1}</div>
+        <div class="phase-head-main">
+          <div class="phase-title">${p.phase}</div>
+          <div class="phase-objectif">${p.objectif}</div>
+        </div>
+        <div class="phase-progress-text" data-phase-progress="${i}"></div>
+        <div class="phase-duree">${p.duree}</div>
+        <div class="phase-chevron">${ICONS.arrow}</div>
+      </div>
+      <div class="phase-body">
+        <div class="phase-cols">
+          <div class="phase-col jalons">
+            <div class="phase-col-title">${ICONS.map} Jalons précis</div>
+            <ul>${p.jalons.map((j,ji)=>{
+              const checked = lsGet(`jalon_${normId}_${i}_${ji}`, false);
+              return `<li><label class="jalon-label${checked?' checked':''}"><input type="checkbox" class="jalon-check" data-norm="${normId}" data-phase="${i}" data-idx="${ji}" id="jal_${normId}_${i}_${ji}" ${checked?'checked':''}><span>${j}</span></label></li>`;
+            }).join('')}</ul>
+          </div>
+          <div class="phase-col">
+            <div class="phase-col-title">${ICONS.steps} Livrables attendus</div>
+            <ul>${p.livrables.map(l=>`<li>${l}</li>`).join('')}</ul>
+          </div>
+          <div class="phase-col risques">
+            <div class="phase-col-title">${ICONS.warn} Risques de la phase</div>
+            <ul>${p.risques.map(r=>`<li>${r}</li>`).join('')}</ul>
+          </div>
+        </div>
+        <div class="phase-col acteurs" style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+          ${p.acteurs.map(a=>`<span class="acteur-chip">${a}</span>`).join('')}
+        </div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="level-divider">
+      <span class="ld-line"></span>
+      <span class="ld-label">${ICONS.map} Niveau 2 — Feuille de route de déploiement détaillée</span>
+      <span class="ld-line"></span>
+    </div>
+    <p class="level-sub">Phases, jalons précis, livrables et acteurs pour passer du cadrage à l’exploitation en continu. Cochez un jalon pour suivre votre avancement (conservé dans ce navigateur) ; cliquez sur une phase pour déplier le détail opérationnel.</p>
+    <div class="roadmap-block">
+      <div class="rm-progress-wrap">
+        <div class="rm-progress-bar"><div class="rm-progress-fill" id="rm-global-fill" style="width:0%"></div></div>
+        <div class="rm-progress-text" id="rm-global-text"></div>
+      </div>
+      <div class="mini-timeline">${timeline}</div>
+      <div class="phase-list">${phases}</div>
+    </div>
+  `;
+}
+
+function updateRoadmapProgress(root){
+  const phases = (root||document).querySelectorAll('.phase');
+  if(!phases.length) return;
+  let totalAll=0, checkedAll=0;
+  phases.forEach((ph,i)=>{
+    const boxes = ph.querySelectorAll('.jalon-check');
+    if(!boxes.length) return;
+    const checkedCount = [...boxes].filter(b=>b.checked).length;
+    totalAll += boxes.length; checkedAll += checkedCount;
+    const txt = ph.querySelector('[data-phase-progress="'+i+'"]');
+    if(txt) txt.textContent = `${checkedCount}/${boxes.length} jalons`;
+    const complete = boxes.length>0 && checkedCount===boxes.length;
+    ph.classList.toggle('phase-complete', complete);
+    const dot = (root||document).querySelector('#rm-mt-dot-'+i);
+    if(dot) dot.classList.toggle('mt-dot-complete', complete);
+  });
+  const fill = (root||document).querySelector('#rm-global-fill');
+  const text = (root||document).querySelector('#rm-global-text');
+  const pct = totalAll ? Math.round(checkedAll/totalAll*100) : 0;
+  if(fill) fill.style.width = pct+'%';
+  if(text) text.textContent = `Progression globale : ${checkedAll}/${totalAll} jalons validés (${pct}%)`;
+}
+
+/* =========================================================================
+   EXPORT TEXTE — pour le bouton « copier »
+   ========================================================================= */
+function buildNormText(d){
+  const lines = [];
+  lines.push(d.name.toUpperCase());
+  lines.push(d.utilite);
+  lines.push('');
+  lines.push('DESCRIPTION');
+  lines.push(d.description.replace(/<[^>]+>/g,''));
+  lines.push('');
+  lines.push('OBJECTIFS GLOBAUX');
+  d.objectifs.forEach(o=>lines.push('- '+o));
+  lines.push('');
+  lines.push('MISE EN ŒUVRE CONCRÈTE');
+  d.etapes.forEach((e,i)=>lines.push((i+1)+'. '+e.replace(/<[^>]+>/g,'')));
+  lines.push('');
+  lines.push('POINTS DE VIGILANCE');
+  d.vigilance.forEach(v=>lines.push('- '+v));
+  if(d.roadmap && d.roadmap.length){
+    lines.push('');
+    lines.push('FEUILLE DE ROUTE DE DÉPLOIEMENT');
+    d.roadmap.forEach((p,i)=>{
+      lines.push('');
+      lines.push((i+1)+'. '+p.phase+' ('+p.duree+')');
+      lines.push('Objectif : '+p.objectif);
+      lines.push('Jalons : '+p.jalons.map(j=>j.replace(/<[^>]+>/g,'')).join(' | '));
+      lines.push('Livrables : '+p.livrables.join(' | '));
+      lines.push('Acteurs : '+p.acteurs.join(', '));
+      lines.push('Risques : '+p.risques.join(' | '));
+    });
+  }
+  lines.push('');
+  lines.push('Vérifié en '+LAST_REVIEW+' — Centre de pilotage RSSI');
+  return lines.join('\n');
+}
+
+function buildReflexeText(r){
+  const lines = [];
+  lines.push('FICHE RÉFLEXE — '+r.name.toUpperCase());
+  lines.push(r.pitch);
+  lines.push('');
+  lines.push('SIGNES D’ALERTE');
+  r.signes.forEach(s=>lines.push('- '+s));
+  lines.push('');
+  lines.push('QUALIFIER L’INCIDENT');
+  r.qualification.forEach((s,i)=>lines.push((i+1)+'. '+s));
+  lines.push('');
+  lines.push('PREMIERS RÉFLEXES');
+  r.dos.forEach((s,i)=>lines.push((i+1)+'. '+s));
+  lines.push('');
+  lines.push('NE SURTOUT PAS');
+  r.donts.forEach(s=>lines.push('- '+s));
+  lines.push('');
+  lines.push('ENDIGUEMENT');
+  r.contain.forEach((s,i)=>lines.push((i+1)+'. '+s));
+  lines.push('');
+  lines.push('QUI PRÉVENIR / ESCALADE');
+  r.escalade.forEach(s=>lines.push('- '+s));
+  lines.push('');
+  lines.push('REMÉDIATION & RETOUR D’EXPÉRIENCE');
+  r.remediation.forEach((s,i)=>lines.push((i+1)+'. '+s));
+  lines.push('');
+  lines.push('Source : '+r.source);
+  lines.push('Vérifié en '+LAST_REVIEW+' — Centre de pilotage RSSI');
+  return lines.join('\n');
+}
+
+/* =========================================================================
+   RENDER: views
+   ========================================================================= */
+function renderDashboard(){
+  const total = DATA.length;
+  let stats = `<div class="stat-strip">
+    <div class="stat-chip"><b>${total}</b>&nbsp;référentiels</div>
+    ${CATEGORIES.map(c=>`<div class="stat-chip"><span class="sw">${shapeSVG(c.shape,c.color,9)}</span>${c.label} · <b>${DATA.filter(d=>d.category===c.key).length}</b></div>`).join('')}
+    ${REFLEXES.length?`<div class="stat-chip"><span class="ic" style="color:var(--crit)">${ICONS.flash}</span>Fiches réflexes · <b>${REFLEXES.length}</b></div>`:''}
+  </div>`;
+
+  let statusStats = `<div class="stat-strip">
+    ${STATUSES.map(s=>{
+      const n = DATA.filter(d=>getStatus(d.id)===s.key).length;
+      return `<div class="stat-chip"><span class="sw" style="width:9px;height:9px;border-radius:50%;background:${s.color};display:inline-block"></span>${s.label} · <b>${n}</b></div>`;
+    }).join('')}
+  </div>
+  <div class="freshness" style="margin:-4px 0 24px">${ICONS.clock} Contenu vérifié en ${LAST_REVIEW} · suivi d’avancement conservé localement dans ce navigateur</div>`;
+
+  let sections = CATEGORIES.map(c=>{
+    const items = DATA.filter(d=>d.category===c.key);
+    if(!items.length) return '';
+    const cards = items.map(d=>{
+      const st = statusOf(getStatus(d.id));
+      return `
+      <div class="card" data-route="${d.id}">
+        <div class="card-top">
+          <div>
+            <div class="card-acr">${d.acronym}</div>
+          </div>
+          <div class="card-chip" style="background:${c.color}22;color:${c.color};border:1px solid ${c.color}55">${c.label}</div>
+        </div>
+        <div class="card-util">${d.utilite}</div>
+        <div class="card-status-pill" style="background:${st.color}22;color:${st.color};border:1px solid ${st.color}55"><span class="dot" style="background:${st.color}"></span>${st.label}</div>
+        <div class="card-cta">Ouvrir la fiche ${ICONS.arrow}</div>
+      </div>`;}).join('');
+    return `<div class="section-block">
+      <div class="section-title"><span class="sw">${shapeSVG(c.shape,c.color,9)}</span>${c.label}</div>
+      <div class="card-grid">${cards}</div>
+    </div>`;
+  }).join('');
+
+  let reflexSection = '';
+  if(REFLEXES.length){
+    const rcards = REFLEXES.map(r=>`
+      <div class="card" data-route="rfx-${r.id}">
+        <div class="card-top">
+          <div class="card-acr" style="font-size:15px">${r.name}</div>
+          <div class="card-chip" style="background:#d6646422;color:var(--crit);border:1px solid #d6646455">Réflexe</div>
+        </div>
+        <div class="card-util">${r.pitch}</div>
+        <div class="card-cta">Ouvrir la fiche ${ICONS.arrow}</div>
+      </div>`).join('');
+    reflexSection = `<div class="section-block">
+      <div class="section-title"><span class="ic" style="color:var(--crit)">${ICONS.flash}</span>Fiches réflexes — que faire en cas d’incident (CERT-FR / ANSSI)</div>
+      <div class="card-grid">${rcards}</div>
+    </div>`;
+  }
+
+  return `
+    <div class="page-head">
+      <div class="page-kicker">Centre de pilotage</div>
+      <h1 class="page-title">Vue d’ensemble des normes &amp; méthodologies</h1>
+      <p class="page-lede">Un coup d’œil sur votre couverture de gouvernance, sécurité, gestion de projet, risque et conformité. Cliquez sur une ressource pour accéder à sa fiche complète : description, objectifs, schéma, mise en œuvre concrète et points de vigilance.</p>
+    </div>
+    ${stats}
+    ${statusStats}
+    ${sections}
+    ${reflexSection}
+  `;
+}
+
+function renderDetail(d){
+  const c = cat(d.category);
+  const idx = DATA.findIndex(x=>x.id===d.id);
+  const prev = DATA[(idx-1+DATA.length)%DATA.length];
+  const next = DATA[(idx+1)%DATA.length];
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>${d.acronym}</span></div>
+    <div class="page-head">
+      <div class="page-kicker" style="color:${c.color}">${c.label}</div>
+      <h1 class="page-title">${d.name}</h1>
+      <p class="page-lede">${d.utilite}</p>
+      <div class="page-meta-row">
+        <div class="freshness">${ICONS.clock} Vérifié en ${LAST_REVIEW}</div>
+        <button class="copy-btn" data-kind="norm" data-id="${d.id}">${ICONS.copy} Copier cette fiche</button>
+        <span class="print-hint">Astuce : Ctrl/Cmd + P pour l’imprimer proprement.</span>
+      </div>
+    </div>
+    <div class="status-row">
+      <span class="status-row-label">Statut de déploiement :</span>
+      ${STATUSES.map(s=>{
+        const current = getStatus(d.id);
+        const active = current===s.key;
+        return `<button class="status-chip${active?' active':''}" data-id="${d.id}" data-status="${s.key}" style="${active?`background:${s.color};border-color:${s.color}`:''}">${s.label}</button>`;
+      }).join('')}
+    </div>
+    <div class="level-divider" style="margin-top:0">
+      <span class="ld-line"></span>
+      <span class="ld-label" style="color:var(--accent)">${ICONS.compass} Niveau 1 — Synthèse &amp; schéma</span>
+      <span class="ld-line"></span>
+    </div>
+    <div class="detail-grid">
+      <div class="block">
+        <h3><span class="ic">${ICONS.compass}</span>Description</h3>
+        <p class="block-desc">${d.description}</p>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.target}</span>Objectifs globaux</h3>
+        <div class="obj-list">${d.objectifs.map(o=>`<div class="obj-item"><span class="ic">${ICONS.target}</span><span>${o}</span></div>`).join('')}</div>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.diagram}</span>Schéma de la méthode</h3>
+        ${renderDiagram(d.diagram)}
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.steps}</span>Mise en œuvre concrète</h3>
+        <ol class="steps">${d.etapes.map(e=>`<li>${e}</li>`).join('')}</ol>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic" style="color:var(--warn)">${ICONS.warn}</span>Points de vigilance</h3>
+        <div class="vigi-list">${d.vigilance.map(v=>`<div class="vigi-item"><span class="ic">${ICONS.warn}</span><span>${v}</span></div>`).join('')}</div>
+      </div>
+    </div>
+
+    ${renderRoadmap(d.roadmap, d.id)}
+
+    <div class="detail-foot">
+      <div class="foot-btn" data-route="${prev.id}">← ${prev.acronym}</div>
+      <div class="foot-btn" data-route="${next.id}">${next.acronym} →</div>
+    </div>
+  `;
+}
+
+function renderReflexe(r){
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Fiches réflexes</span> <span>/</span> <span>${r.name}</span></div>
+    <div class="rfx-badge">${ICONS.flash} Fiche réflexe — réaction à incident</div>
+    <div class="page-head">
+      <h1 class="page-title">${r.name}</h1>
+      <p class="page-lede">${r.pitch}</p>
+      <div class="page-meta-row">
+        <div class="freshness">${ICONS.clock} Vérifié en ${LAST_REVIEW}</div>
+        <button class="copy-btn" data-kind="rfx" data-id="${r.id}">${ICONS.copy} Copier cette fiche</button>
+        <span class="print-hint">Astuce : Ctrl/Cmd + P pour l’imprimer proprement.</span>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="block">
+        <h3><span class="ic">${ICONS.search}</span>Signes d’alerte</h3>
+        <div class="obj-list">${r.signes.map(s=>`<div class="obj-item"><span class="ic">${ICONS.search}</span><span>${s}</span></div>`).join('')}</div>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.compass}</span>Qualifier l’incident</h3>
+        <ol class="steps">${r.qualification.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </div>
+
+      <div class="rfx-cols">
+        <div class="rfx-do">
+          <div class="rfx-col-title">${ICONS.shieldcheck} Premiers réflexes</div>
+          <ol>${r.dos.map(s=>`<li>${s}</li>`).join('')}</ol>
+        </div>
+        <div class="rfx-dont">
+          <div class="rfx-col-title">${ICONS.warn} Ne surtout pas</div>
+          <ul>${r.donts.map(s=>`<li>${s}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.diagram}</span>Endiguement</h3>
+        <ol class="steps">${r.contain.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.phone}</span>Qui prévenir / escalade</h3>
+        <div class="escalade-row">${r.escalade.map(e=>`<div class="escalade-chip">${ICONS.phone}<span>${e}</span></div>`).join('')}</div>
+      </div>
+
+      <div class="block">
+        <h3><span class="ic">${ICONS.steps}</span>Remédiation &amp; retour d’expérience</h3>
+        <ol class="steps">${r.remediation.map(s=>`<li>${s}</li>`).join('')}</ol>
+      </div>
+    </div>
+
+    <div class="rfx-source">Source : ${r.source}</div>
+  `;
+}
+
+function renderCorrespondance(){
+  const head = CORRESPONDANCE.frameworks.map(f=>`<th>${f}</th>`).join('');
+  const rows = CORRESPONDANCE.rows.map(r=>`
+    <tr>
+      <th>${r.domain}</th>
+      ${r.cells.map(c=>`<td>${c}</td>`).join('')}
+    </tr>`).join('');
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Tableau de correspondance</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Outil de pilotage</div>
+      <h1 class="page-title">Tableau de correspondance inter-référentiels</h1>
+      <p class="page-lede">Une lecture croisée, par grand domaine de sécurité, de ce que chaque référentiel couvre et comment il nomme la même chose — pour éviter de refaire trois fois le même travail sous trois habillages différents.</p>
+    </div>
+    <div class="corr-note">${ICONS.warn} Lecture pédagogique à visée de pilotage : les références (clauses, codes, ateliers) sont indicatives pour situer rapidement les recoupements. Elles ne remplacent pas un crosswalk officiel formel en cas d’audit ou de certification — vérifiez toujours le texte source correspondant.</div>
+    <div class="corr-wrap">
+      <table class="corr">
+        <thead><tr><th>Domaine de sécurité</th>${head}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderSuggestions(){
+  const cards = SUGGESTIONS.map(s=>`
+    <div class="sugg-card">
+      <div class="sugg-name">${s.name}</div>
+      <div class="sugg-why">${s.why}</div>
+      <div class="sugg-desc">${s.desc}</div>
+    </div>`).join('');
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Suggestions</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Pistes complémentaires</div>
+      <h1 class="page-title">Méthodologies à envisager</h1>
+      <p class="page-lede">Référentiels pertinents pour un RSSI, non détaillés en fiche complète pour l’instant. Dites-moi lesquels développer (description, schéma, mise en œuvre, points de vigilance) pour les intégrer au pilotage.</p>
+    </div>
+    <div class="sugg-grid">${cards}</div>
+  `;
+}
+
+function renderGlossaireTechnique(){
+  const groups = ['Réseau & infrastructure','Systèmes & identité','Détection & réponse','Cloud & protection des données'];
+  const sections = groups.map(g=>{
+    const terms = GLOSSARY_TECH.filter(t=>t.group===g);
+    const cards = terms.map(t=>`
+      <div class="gloss-card">
+        <div class="gloss-top">
+          <span class="gloss-acr">${t.acronym}</span>
+          <span class="gloss-name">${t.name}</span>
+        </div>
+        <p class="gloss-def">${t.def}</p>
+        <div class="gloss-rssi"><span class="ic">${ICONS.compass}</span><span><b>Repère RSSI —</b> ${t.rssi}</span></div>
+      </div>`).join('');
+    return `<div class="gloss-section">
+      <div class="gloss-section-title">${g}</div>
+      <div class="gloss-grid">${cards}</div>
+    </div>`;
+  }).join('');
+
+  const schema1 = renderDiagram({type:'flow', nodes:[
+    {title:'Internet / WAN', desc:'Liens vers l’extérieur : sites distants, cloud, Internet.'},
+    {title:'Firewall', desc:'Filtre le trafic entrant/sortant à la frontière du réseau.'},
+    {title:'Switch', desc:'Aiguille le trafic entre les équipements du réseau local.'},
+    {title:'LAN', desc:'Réseau local : postes de travail et serveurs de l’organisation.'},
+  ]});
+  const schema2 = renderDiagram({type:'banner-row', nodes:[
+    {title:'XDR', desc:'Corrèle les signaux EDR + réseau + cloud pour une vision transverse et une réponse plus rapide.'},
+    {title:'EDR — Postes de travail', desc:'Agent de détection comportementale sur chaque poste utilisateur.'},
+    {title:'EDR — Serveurs (dont AD)', desc:'Agent de détection comportementale sur les serveurs, y compris l’annuaire Active Directory.'},
+  ]});
+
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Glossaire technique</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Repères techniques</div>
+      <h1 class="page-title">Glossaire technique — comprendre l’infrastructure</h1>
+      <p class="page-lede">Les briques techniques que recouvrent les normes et méthodologies ci-dessus, expliquées simplement : réseau, systèmes, identité, détection. De quoi tenir une conversation claire avec les équipes IT comme avec le Comex.</p>
+    </div>
+
+    <div class="block" style="margin-bottom:26px;">
+      <h3><span class="ic">${ICONS.diagram}</span>Schéma d’ensemble — du réseau à la détection</h3>
+      <p class="block-desc" style="margin-bottom:16px;">Le trafic entre, traverse et est filtré (haut), tandis que la détection (EDR/XDR) surveille en continu ce qui se passe sur les postes et serveurs du LAN (bas).</p>
+      ${schema1}
+      <div style="height:22px;"></div>
+      ${schema2}
+    </div>
+
+    ${sections}
+  `;
+}
+
+/* =========================================================================
+   ROUTER
+   ========================================================================= */
+function currentRoute(){
+  const h = (location.hash||'').replace('#','').trim();
+  if(!h || h==='dashboard') return 'dashboard';
+  if(h==='suggestions') return 'suggestions';
+  if(h==='correspondances') return 'correspondances';
+  if(h==='glossaire-technique') return 'glossaire-technique';
+  if(h.startsWith('rfx-') && REFLEXES.find(r=>'rfx-'+r.id===h)) return h;
+  if(DATA.find(d=>d.id===h)) return h;
+  return 'dashboard';
+}
+
+function render(){
+  const route = currentRoute();
+  const root = document.getElementById('view-root');
+  if(route==='dashboard') root.innerHTML = renderDashboard();
+  else if(route==='suggestions') root.innerHTML = renderSuggestions();
+  else if(route==='correspondances') root.innerHTML = renderCorrespondance();
+  else if(route==='glossaire-technique') root.innerHTML = renderGlossaireTechnique();
+  else if(route.startsWith('rfx-')) root.innerHTML = renderReflexe(REFLEXES.find(r=>'rfx-'+r.id===route));
+  else root.innerHTML = renderDetail(DATA.find(d=>d.id===route));
+
+  root.querySelectorAll('[data-route]').forEach(el=>{
+    el.addEventListener('click', ()=>{ location.hash = el.dataset.route; });
+  });
+  root.querySelectorAll('.phase-head').forEach(el=>{
+    el.addEventListener('click', ()=>{ el.closest('.phase').classList.toggle('open'); });
+  });
+  root.querySelectorAll('.status-chip').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      setStatus(el.dataset.id, el.dataset.status);
+      root.querySelectorAll('.status-chip[data-id="'+el.dataset.id+'"]').forEach(c=>{
+        const s = statusOf(c.dataset.status);
+        const isActive = c.dataset.status===el.dataset.status;
+        c.classList.toggle('active', isActive);
+        c.style.background = isActive ? s.color : '';
+        c.style.borderColor = isActive ? s.color : '';
+      });
+    });
+  });
+  root.querySelectorAll('.jalon-check').forEach(el=>{
+    el.addEventListener('change', ()=>{
+      lsSet('jalon_'+el.dataset.norm+'_'+el.dataset.phase+'_'+el.dataset.idx, el.checked);
+      el.closest('.jalon-label').classList.toggle('checked', el.checked);
+      updateRoadmapProgress(root);
+    });
+  });
+  root.querySelectorAll('.copy-btn').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const text = el.dataset.kind==='rfx'
+        ? buildReflexeText(REFLEXES.find(r=>r.id===el.dataset.id))
+        : buildNormText(DATA.find(d=>d.id===el.dataset.id));
+      const original = el.innerHTML;
+      const ok = ()=>{ el.innerHTML = '✓ Copié'; setTimeout(()=>{ el.innerHTML = original; }, 1800); };
+      const fail = ()=>{ el.innerHTML = 'Copie indisponible'; setTimeout(()=>{ el.innerHTML = original; }, 1800); };
+      try{ navigator.clipboard.writeText(text).then(ok, fail); } catch(e){ fail(); }
+    });
+  });
+  updateRoadmapProgress(root);
+  setActiveNav(route);
+  window.scrollTo(0,0);
+  document.getElementById('main').scrollTo(0,0);
+}
+
+function closeMobileNav(){ document.getElementById('sidebar').classList.remove('open'); }
+document.getElementById('menu-toggle').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+renderNav();
+window.addEventListener('hashchange', render);
+render();
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(!/^[cr]|-o/.test(e.type)&&!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
