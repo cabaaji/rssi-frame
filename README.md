@@ -1,11 +1,11 @@
-# Pilotage RSSI — Normes & méthodologies
+# Cybersecurity Frame — Normes & méthodologies
 
-Centre de pilotage cybersécurité & conformité : COBIT, ISO 27001/27002/27005, ISO 9001, CAPM, PRINCE2, EBIOS RM, MITRE ATT&CK, DPO, RGPD, NIST CSF 2.0, NIS2, et les référentiels ANSSI (Hygiène informatique, SecNumCloud, gestion de crise cyber), accompagnés de 7 fiches réflexes incident, d'un suivi d'avancement, d'un tableau de correspondance inter-référentiels et d'un export/impression par fiche.
+Centre de pilotage cybersécurité & conformité : COBIT, ISO 27001/27002/27005, ISO 9001, CAPM, PRINCE2, EBIOS RM, MITRE ATT&CK, DPO, RGPD, NIST CSF 2.0, CIS Controls v8.1, PAS, NIS2, DORA, AI Act, et les référentiels ANSSI (Hygiène informatique, SecNumCloud, gestion de crise cyber) — 20 référentiels au total, accompagnés de 7 fiches réflexes incident (chacune liée aux normes concernées), d'un tableau de correspondance inter-référentiels, d'un calendrier réglementaire consolidé, d'un registre de risques interactif (EBIOS RM), d'un rapport de pilotage consolidé exportable, d'un suivi d'avancement par jalons et d'un export/impression par fiche.
 
 ## Ouvrir le site
 
 **En ligne (toujours à jour, nécessite une connexion) :**
-👉 https://cabaaji.github.io/rssi-site/
+👉 https://cabaaji.github.io/rssi-frame/
 *(à activer une fois : Settings → Pages → Deploy from a branch → `main` / `/ (root)`. Nécessite un dépôt public, ou un plan GitHub payant si le dépôt reste privé.)*
 
 **Hors-ligne (sans connexion internet) :**

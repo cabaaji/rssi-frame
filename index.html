@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pilotage RSSI — Normes &amp; Méthodologies</title>
+<title>Cybersecurity Frame — Normes &amp; Méthodologies</title>
 <meta name="claude:search" content="Tableau de bord RSSI pour piloter les normes et méthodologies de cybersécurité, gouvernance et conformité (ISO 27001/27002/27005/9001, COBIT, EBIOS RM, MITRE ATT&CK, NIST CSF 2.0, NIS2, RGPD, DPO, PRINCE2, CAPM). Bande latérale de navigation vers des fiches détaillées avec schéma, objectifs, étapes de mise en œuvre et points de vigilance. Ressemble à un centre de pilotage ou cockpit de conformité.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -437,6 +437,11 @@ nav#nav{padding:10px 10px 18px;flex:1;}
   border-radius:var(--radius);padding:9px 13px;font-size:12.5px;color:var(--text-dim);
 }
 .escalade-chip b{color:var(--text);}
+.norm-link-chip{
+  display:inline-flex;align-items:center;gap:7px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:999px;padding:7px 14px;font-size:12px;font-family:var(--font-display);color:var(--accent);cursor:pointer;
+}
+.norm-link-chip:hover{border-color:var(--accent);background:var(--accent-2-soft);}
 .rfx-source{
   margin-top:22px;font-size:11.5px;color:var(--text-faint);border-top:1px solid var(--border-soft);padding-top:14px;
 }
@@ -508,17 +513,57 @@ table.corr thead th:first-child{position:sticky;left:0;z-index:4;background:var(
 table.corr td{color:var(--text-dim);background:var(--surface);min-width:150px;}
 table.corr tbody tr:nth-child(even) td, table.corr tbody tr:nth-child(even) th{background:var(--surface-2);}
 
+/* ===================== Calendrier réglementaire ===================== */
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px;font-size:12px;color:var(--text-dim);}
+.cal-legend span{display:inline-flex;align-items:center;gap:7px;}
+.cal-legend .sw{width:9px;height:9px;border-radius:50%;}
+.cal-list{position:relative;padding-left:26px;}
+.cal-list::before{content:'';position:absolute;left:5px;top:6px;bottom:6px;width:1px;background:var(--border-soft);}
+.cal-item{position:relative;padding-bottom:26px;}
+.cal-item:last-child{padding-bottom:0;}
+.cal-dot{position:absolute;left:-26px;top:3px;width:11px;height:11px;border-radius:50%;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--border-soft);}
+.cal-date{font-family:var(--font-display);font-size:11.5px;letter-spacing:.03em;color:var(--text-faint);margin-bottom:4px;}
+.cal-title{font-size:14.5px;color:var(--text);margin-bottom:5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cal-pill{font-size:10px;font-family:var(--font-display);text-transform:uppercase;letter-spacing:.04em;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+.cal-desc{font-size:13px;color:var(--text-dim);max-width:72ch;margin-bottom:8px;}
+
+/* ===================== Registre de risques ===================== */
+.risk-table td, .risk-table th{min-width:unset;}
+.risk-table thead th:first-child, .risk-table tbody th{position:static;}
+.risk-form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:14px;}
+.risk-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-faint);}
+.risk-form-full{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text-faint);margin-bottom:14px;}
+.risk-form input[type=text], .risk-form select, .risk-form textarea{
+  background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:9px 11px;font-size:13px;color:var(--text);font-family:inherit;resize:vertical;
+}
+.risk-form input[type=text]:focus, .risk-form select:focus, .risk-form textarea:focus{outline:none;border-color:var(--accent);}
+.risk-form-actions{display:flex;gap:10px;}
+
+/* ===================== Rapport de pilotage consolidé ===================== */
+.rapport-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px;}
+.rapport-stat{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius-lg);padding:16px 18px;}
+.rapport-stat b{display:block;font-family:var(--font-display);font-size:24px;color:var(--text);margin-bottom:4px;}
+.rapport-stat span{font-size:12px;color:var(--text-faint);}
+.rapport-row{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-soft);}
+.rapport-row:last-child{border-bottom:none;}
+.rapport-name{font-size:13.5px;color:var(--text);}
+.rapport-cat{font-size:11px;color:var(--text-faint);}
+.rapport-bar{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--border-soft);}
+.rapport-bar-fill{height:100%;border-radius:999px;}
+
 /* ===================== Impression ===================== */
 @media print{
-  #sidebar, #menu-toggle, .crumb, .detail-foot, .copy-btn, .print-hint, .status-row, .phase-chevron{display:none !important;}
+  #sidebar, #menu-toggle, .crumb, .detail-foot, .copy-btn, .print-hint, .status-row, .phase-chevron, #risk-form-block{display:none !important;}
   body{background:#fff;color:#111;}
   #main{padding:0;max-width:100%;}
-  .block, .rfx-do, .rfx-dont, .phase, .roadmap-block, .obj-item, .vigi-item, .escalade-chip, .dnode, .dbanner{
+  .block, .rfx-do, .rfx-dont, .phase, .roadmap-block, .obj-item, .vigi-item, .escalade-chip, .dnode, .dbanner, .rapport-stat{
     background:#fff !important;border:1px solid #bbb !important;color:#111 !important;box-shadow:none !important;
   }
   .page-title, h1,h2,h3{color:#111 !important;}
   .phase-body{display:block !important;padding-top:14px;}
   .mini-timeline{display:none;}
+  .risk-table td button{display:none !important;}
 }
 </style>
 </head>
@@ -528,7 +573,7 @@ table.corr tbody tr:nth-child(even) td, table.corr tbody tr:nth-child(even) th{b
     <div class="brand">
       <div class="brand-mark">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3.2 8.5-7 10-3.8-1.5-7-5-7-10V6l7-3z"/></svg>
-        RSSI // Pilotage
+        Cybersecurity Frame
       </div>
       <div class="brand-title">Normes &amp; méthodologies</div>
       <div class="brand-sub">Centre de pilotage cybersécurité &amp; conformité</div>
@@ -577,6 +622,9 @@ function lsGet(key, fallback){
 function lsSet(key, value){
   try{ localStorage.setItem(LS_PREFIX+key, JSON.stringify(value)); } catch(e){ /* stockage indisponible, on continue sans */ }
 }
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 const STATUSES = [
   {key:'non-demarre', label:'Non démarré', color:'#6c7694'},
@@ -587,6 +635,45 @@ const STATUSES = [
 function statusOf(key){ return STATUSES.find(s=>s.key===key) || STATUSES[0]; }
 function getStatus(normId){ return lsGet('status_'+normId, 'non-demarre'); }
 function setStatus(normId, key){ lsSet('status_'+normId, key); }
+
+/* ---- Registre de risques (EBIOS RM) ---- */
+const EBIOS_ATELIERS = [
+  'Atelier 1 — Cadrage & socle de sécurité',
+  'Atelier 2 — Sources de risque',
+  'Atelier 3 — Scénarios stratégiques',
+  'Atelier 4 — Scénarios opérationnels',
+  'Atelier 5 — Traitement du risque',
+];
+const RISK_STATUSES = [
+  {key:'identifie', label:'Identifié', color:'#6c7694'},
+  {key:'en-traitement', label:'En traitement', color:'#d9a441'},
+  {key:'traite', label:'Traité', color:'#4fae7d'},
+  {key:'accepte', label:'Accepté (résiduel)', color:'#4fb3c9'},
+];
+function riskStatusOf(key){ return RISK_STATUSES.find(s=>s.key===key) || RISK_STATUSES[0]; }
+function getRisks(){ return lsGet('risk_register_v1', []); }
+function saveRisks(list){ lsSet('risk_register_v1', list); }
+function riskLevel(p, i){
+  const score = (Number(p)||1) * (Number(i)||1);
+  if(score<=3) return {label:'Faible', color:'var(--ok)'};
+  if(score<=8) return {label:'Moyen', color:'var(--warn)'};
+  return {label:'Élevé', color:'var(--crit)'};
+}
+
+/* ---- Progression des feuilles de route (calcul pur, sans DOM) — pour le rapport consolidé ---- */
+function computeNormProgress(d){
+  if(!d.roadmap || !d.roadmap.length) return {total:0, checked:0, pct:null};
+  let total=0, checked=0;
+  d.roadmap.forEach((p,i)=>{
+    (p.jalons||[]).forEach((j,ji)=>{
+      total++;
+      if(lsGet(`jalon_${d.id}_${i}_${ji}`, false)) checked++;
+    });
+  });
+  return {total, checked, pct: total ? Math.round(checked/total*100) : 0};
+}
+
+let riskEditId = null;
 
 const DATA = [
 {
@@ -1355,10 +1442,131 @@ const DATA = [
   ],
 },
 {
+  id:'cis-controls', acronym:'CIS Controls v8', name:`CIS Controls v8.1 — Center for Internet Security`,
+  category:'gouvernance',
+  utilite:`Le « comment » concret et priorisé pour transformer une politique de sécurité (ISO 27002, NIST CSF) en actions techniques mesurables.`,
+  description:`Référentiel du Center for Internet Security (CIS), dans sa version 8.1, qui décline la sécurité en 18 contrôles critiques et 153 mesures de sécurité (« safeguards ») réparties en 3 groupes de mise en œuvre selon la taille, les ressources et l’exposition au risque de l’organisation. <b>IG1</b> (56 mesures) forme un socle d’hygiène cyber applicable à toute organisation ; <b>IG2</b> ajoute 74 mesures pour les structures avec une IT dédiée et des données plus sensibles ; <b>IG3</b> ajoute 23 mesures pour les organisations les plus exposées, avec des équipes sécurité matures. Dispose de correspondances avec d’autres référentiels, dont un « Community Defense Model » qui relie les mesures aux techniques MITRE ATT&CK les plus fréquemment observées.`,
+  objectifs:[
+    `Offrir une liste priorisée et actionnable, là où NIST CSF ou ISO 27002 restent plus déclaratifs.`,
+    `Permettre un démarrage progressif et réaliste via les groupes de mise en œuvre (IG1 → IG2 → IG3).`,
+    `Réduire concrètement la surface d’attaque la plus exploitée, via les correspondances avec MITRE ATT&CK.`,
+    `Fournir un langage commun, gratuit et largement reconnu pour prioriser les investissements sécurité.`,
+  ],
+  etapes:[
+    `<b>Choisir son groupe de mise en œuvre cible</b> (IG1 pour démarrer, IG2/IG3 selon la maturité et l’exposition) plutôt que de viser tout, tout de suite.`,
+    `<b>Réaliser un auto-diagnostic</b> des 18 contrôles au regard des mesures du groupe choisi.`,
+    `<b>Prioriser les mesures manquantes d’IG1</b> en premier : elles constituent le socle d’hygiène cyber minimal.`,
+    `<b>Déployer par contrôle</b>, en s’appuyant sur les outils déjà en place (EDR, IAM, sauvegardes) plutôt qu’en acheter de nouveaux par réflexe.`,
+    `<b>Utiliser les correspondances</b> avec NIST CSF, ISO 27001/27002 et MITRE ATT&CK pour éviter de documenter deux fois le même travail.`,
+    `<b>Mesurer et suivre l’avancement</b> mesure par mesure, pas seulement contrôle par contrôle.`,
+    `<b>Monter progressivement de groupe</b> (IG1 → IG2 → IG3) à mesure que la maturité et l’exposition au risque augmentent.`,
+  ],
+  vigilance:[
+    `CIS Controls est un excellent « comment » mais pas un système de management complet (pas de gouvernance documentaire comme ISO 27001) — à combiner, pas à substituer.`,
+    `Viser IG3 d’emblée sans les moyens associés est contre-productif : mieux vaut un IG1 réellement et entièrement déployé qu’un IG3 partiellement coché.`,
+    `Les correspondances avec d’autres référentiels existent mais ne remplacent pas un travail réel de vérification interne — à confirmer avant de les présenter en audit.`,
+    `Référentiel américain (CIS) : vérifier les équivalences avec les obligations réglementaires européennes (RGPD, NIS2, DORA, AI Act) qui ne sont pas couvertes nativement.`,
+  ],
+  diagram:{type:'matrix', columns:[
+    {header:'Connaître & maîtriser son SI (1-4)', items:['1 · Inventaire des actifs','2 · Inventaire des logiciels','3 · Protection des données','4 · Configuration sécurisée']},
+    {header:'Comptes, accès & vulnérabilités (5-8)', items:['5 · Gestion des comptes','6 · Gestion des accès','7 · Gestion continue des vulnérabilités','8 · Gestion des journaux d’audit']},
+    {header:'Se défendre activement (9-13)', items:['9 · Protection email/navigateur','10 · Défense anti-malware','11 · Récupération de données','12 · Gestion de l’infrastructure réseau','13 · Surveillance & défense réseau']},
+    {header:'Humain, tiers & réponse (14-18)', items:['14 · Sensibilisation & compétences','15 · Gestion des prestataires','16 · Sécurité des applications','17 · Gestion de la réponse à incident','18 · Tests d’intrusion']},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Choix du groupe de mise en œuvre cible', duree:'2 à 3 semaines', objectif:`Déterminer le groupe IG1/IG2/IG3 réaliste pour l’organisation.`,
+      jalons:[`Taille, ressources IT et exposition au risque évaluées.`,`Groupe de mise en œuvre cible choisi et validé (généralement IG1 pour démarrer).`,`Écart avec le référentiel actuel (NIST CSF, ISO 27002) clarifié.`],
+      livrables:[`Note de cadrage CIS Controls`,`Groupe de mise en œuvre cible documenté`],
+      acteurs:[`RSSI`,`DSI`],
+      risques:[`Groupe cible trop ambitieux par rapport aux moyens réels.`]},
+    {phase:'Phase 1 — Auto-diagnostic des 18 contrôles', duree:'4 à 6 semaines', objectif:`Évaluer l’état réel de couverture des mesures du groupe choisi.`,
+      jalons:[`Chacune des mesures du groupe cible évaluée (en place / partiel / absent).`,`Preuves collectées pour étayer l’auto-évaluation.`,`Écarts consolidés et priorisés par contrôle.`],
+      livrables:[`Auto-diagnostic CIS Controls`,`Liste des écarts priorisés`],
+      acteurs:[`RSSI`,`DSI`,`SOC`],
+      risques:[`Auto-évaluation optimiste, non étayée par des preuves concrètes.`]},
+    {phase:'Phase 2 — Déploiement du socle IG1', duree:'6 à 12 mois', objectif:`Mettre en œuvre l’intégralité des 56 mesures du socle d’hygiène cyber.`,
+      jalons:[`Mesures d’inventaire et de configuration sécurisée déployées (contrôles 1-4).`,`Gestion des comptes et des accès renforcée (contrôles 5-6).`,`Protections de base (emails, malwares, sauvegardes) généralisées (contrôles 9-11).`],
+      livrables:[`Plan de déploiement IG1`,`Preuves de déploiement par contrôle`],
+      acteurs:[`RSSI`,`DSI`,`Équipes infrastructure`],
+      risques:[`Déploiement partiel présenté comme complet.`]},
+    {phase:'Phase 3 — Montée en maturité (IG2)', duree:'12 à 24 mois selon contexte', objectif:`Ajouter les mesures IG2 pertinentes selon la sensibilité des données et la maturité IT.`,
+      jalons:[`Mesures complémentaires de détection et de surveillance réseau déployées (contrôles 7-8, 12-13).`,`Gestion des prestataires et sécurité applicative renforcées (contrôles 15-16).`,`Capacité de réponse à incident formalisée (contrôle 17).`],
+      livrables:[`Plan de montée en maturité IG2`],
+      acteurs:[`RSSI`,`SOC`,`Achats`],
+      risques:[`Montée en charge trop rapide sans capacité à opérer les nouvelles mesures dans la durée.`]},
+    {phase:'Phase 4 — Mesure continue & correspondances', duree:'Continu', objectif:`Maintenir et démontrer la couverture dans la durée, en s’appuyant sur les correspondances inter-référentiels.`,
+      jalons:[`Réévaluation périodique de la couverture par contrôle.`,`Correspondances avec NIST CSF/ISO 27001/MITRE ATT&CK tenues à jour.`,`Tests d’intrusion (contrôle 18) réalisés régulièrement si IG2/IG3.`],
+      livrables:[`Tableau de bord de couverture CIS Controls`,`Rapport de correspondance inter-référentiels`],
+      acteurs:[`RSSI`,`Audit interne`],
+      risques:[`Référentiel figé après le premier déploiement, jamais réévalué.`]},
+  ],
+},
+{
+  id:'pas', acronym:'PAS', name:`PAS — Plan d’Assurance Sécurité`,
+  category:'gouvernance',
+  utilite:`Le document contractuel qui transforme vos exigences de sécurité en engagements opposables chez un prestataire ou un fournisseur.`,
+  description:`Document contractuel (annexe au marché ou au contrat) dans lequel un prestataire ou fournisseur décrit précisément les mesures de sécurité qu’il s’engage à mettre en œuvre pour répondre aux exigences du donneur d’ordres. Formalisé notamment par le CCAG-TIC dans les marchés publics informatiques, et généralisé dans le privé pour tout prestataire sensible (infogérance, cloud, SaaS, intégration), il transforme une politique de sécurité en engagements précis, opposables et mesurables, propres à ce contrat — à ne pas confondre avec la PSSI, document interne à l’organisation elle-même.`,
+  objectifs:[
+    `Faire porter contractuellement par le prestataire des engagements de sécurité précis et vérifiables.`,
+    `Faciliter la comparaison des offres lors d’un appel d’offres sur un socle d’exigences commun.`,
+    `Clarifier la répartition des responsabilités en cas d’incident impliquant un tiers.`,
+    `Servir de preuve de diligence vis-à-vis du RGPD (art. 28), de NIS2 et de DORA (chaîne d’approvisionnement / contrats TIC).`,
+  ],
+  etapes:[
+    `<b>Définir les exigences de sécurité</b> attendues du prestataire, à partir de l’analyse de risques et des référentiels applicables (ISO 27001, NIS2, RGPD, DORA selon le secteur).`,
+    `<b>Intégrer ces exigences à la consultation</b> (cahier des charges/CCAP) pour que chaque candidat produise un PAS en réponse.`,
+    `<b>Analyser et challenger les réponses</b> : exiger des preuves, pas une simple déclaration d’intention.`,
+    `<b>Négocier et valider le PAS retenu</b> avec le prestataire choisi, puis l’annexer formellement au contrat — il se substitue alors aux clauses génériques du prestataire.`,
+    `<b>Couvrir les domaines clés</b> : organisation de la sécurité chez le prestataire, sécurité RH, accès logiques et physiques, sécurité réseau, continuité de service, gestion des incidents, réversibilité en fin de contrat.`,
+    `<b>Suivre la conformité dans la durée</b> : revues périodiques, indicateurs, audits — pas une simple signature ponctuelle à l’entrée en relation.`,
+    `<b>Prévoir la réversibilité</b> : conditions de restitution des données et de sortie du prestataire en fin de contrat, souvent le point le plus négligé.`,
+  ],
+  vigilance:[
+    `Le PAS porte une obligation de moyens, pas de résultat — il protège contractuellement, mais ne dispense pas de vérifier réellement sa mise en œuvre (audits, preuves).`,
+    `Un PAS signé puis jamais revu devient un papier mort : prévoir des revues périodiques et des indicateurs de conformité tout au long du contrat, pas seulement à la signature.`,
+    `Exiger l’homogénéité des engagements de sécurité jusqu’aux sous-traitants du prestataire (sous-traitance en cascade) — un maillon faible chez un sous-traitant de rang 2 reste votre risque.`,
+    `Ne pas confondre PAS (document contractuel entre deux parties) et PSSI (politique interne de l’organisation) : le PAS en découle, mais a une portée et une opposabilité différentes.`,
+  ],
+  diagram:{type:'flow', nodes:[
+    {title:'Exigences de sécurité', desc:'Définies à partir des risques et référentiels applicables'},
+    {title:'Appel d’offres / PAS proposé', desc:'Chaque candidat décrit ses mesures en réponse'},
+    {title:'Analyse & négociation', desc:'Preuves exigées, écarts challengés'},
+    {title:'Contractualisation', desc:'PAS annexé au contrat, opposable au prestataire'},
+    {title:'Suivi & réversibilité', desc:'Revues périodiques, puis conditions de sortie en fin de contrat'},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Définition des exigences', duree:'2 à 4 semaines', objectif:`Établir le socle d’exigences de sécurité à exiger du futur prestataire.`,
+      jalons:[`Analyse de risques du périmètre externalisé réalisée.`,`Référentiels applicables identifiés (ISO 27001, NIS2, RGPD, DORA selon le secteur).`,`Exigences de sécurité formalisées et priorisées.`],
+      livrables:[`Cahier des exigences de sécurité`,`Grille d’évaluation des réponses`],
+      acteurs:[`RSSI`,`Achats`,`Juridique`,`Métier concerné`],
+      risques:[`Exigences trop génériques, non vérifiables en pratique.`,`Référentiel sectoriel oublié (DORA pour la finance, par exemple).`]},
+    {phase:'Phase 1 — Consultation & analyse des réponses', duree:'4 à 8 semaines', objectif:`Obtenir et évaluer les PAS proposés par les candidats, preuves à l’appui.`,
+      jalons:[`Exigences intégrées à la consultation (cahier des charges/CCAP).`,`PAS reçus de chaque candidat et analysés point par point.`,`Écarts et zones de flou challengés en entretien.`],
+      livrables:[`PAS candidats annotés`,`Comparatif des offres sur le volet sécurité`],
+      acteurs:[`RSSI`,`Achats`,`Candidats/prestataires`],
+      risques:[`Réponses déclaratives acceptées sans preuve ni vérification.`,`Comparaison faussée faute de grille d’évaluation commune.`]},
+    {phase:'Phase 2 — Négociation & contractualisation', duree:'2 à 6 semaines', objectif:`Finaliser et annexer le PAS définitif au contrat avec le prestataire retenu.`,
+      jalons:[`Engagements précisés et chiffrés quand c’est possible (délais, SLA sécurité).`,`PAS validé conjointement par le RSSI et le juridique.`,`PAS annexé formellement au contrat, opposable au prestataire.`],
+      livrables:[`PAS contractualisé (annexe au contrat)`],
+      acteurs:[`RSSI`,`Juridique`,`Prestataire retenu`],
+      risques:[`PAS resté vague pour accélérer la signature, au détriment de l’opposabilité réelle.`,`Sous-traitants du prestataire non couverts par les mêmes engagements.`]},
+    {phase:'Phase 3 — Suivi dans la durée', duree:'Continu, tout au long du contrat', objectif:`Vérifier que les engagements du PAS sont réellement tenus pendant toute la durée du contrat.`,
+      jalons:[`Revues périodiques planifiées et tenues (a minima annuelles).`,`Indicateurs et preuves de conformité collectés régulièrement.`,`Audit ou test réalisé sur un périmètre représentatif.`],
+      livrables:[`Rapport de revue périodique du PAS`,`Plan d’actions correctives si écarts`],
+      acteurs:[`RSSI`,`Prestataire`,`Audit interne/externe`],
+      risques:[`PAS jamais revisité après la signature initiale.`,`Écarts identifiés mais sans suite ni plan d’action.`]},
+    {phase:'Phase 4 — Réversibilité & fin de contrat', duree:'À anticiper 6 à 12 mois avant l’échéance', objectif:`Garantir une sortie maîtrisée du prestataire, sans rupture de sécurité ni perte de données.`,
+      jalons:[`Conditions de restitution et de destruction des données vérifiées et testées.`,`Plan de réversibilité activé en amont de l’échéance contractuelle.`,`Accès et droits du prestataire sortant révoqués à la date de fin de contrat.`],
+      livrables:[`Plan de réversibilité exécuté`,`Preuve de restitution/destruction des données`],
+      acteurs:[`RSSI`,`Juridique`,`Prestataire sortant`,`Nouveau prestataire (le cas échéant)`],
+      risques:[`Accès du prestataire sortant non révoqués (compte oublié).`,`Réversibilité jamais testée avant d’en avoir réellement besoin.`]},
+  ],
+},
+{
   id:'nis2', acronym:'NIS2', name:`NIS2 — Directive européenne cybersécurité (UE 2022/2555)`,
   category:'conformite',
   utilite:`La directive qui engage juridiquement les dirigeants et élargit fortement le périmètre réglementaire.`,
-  description:`Directive européenne élargissant fortement le nombre d’entités concernées (entités essentielles et importantes, une vingtaine de secteurs), imposant des obligations de gestion des risques, de notification des incidents, et une responsabilité directe des organes de direction. Transposition en cours dans les États membres (ANSSI en France).`,
+  description:`Directive européenne transposée en droit français par la « loi relative à la résilience des infrastructures critiques et au renforcement de la cybersécurité », définitivement adoptée par le Parlement le 15 décembre 2026 (elle transpose aussi la directive REC et adapte le droit français à DORA), en attente de promulgation et de publication au Journal officiel. Élargit fortement le nombre d’entités concernées (entités essentielles et importantes, une vingtaine de secteurs, environ 15 000 organisations contre 500 auparavant sous le dispositif précédent), impose des obligations de gestion des risques, de notification des incidents, et une responsabilité directe des organes de direction, sous le contrôle de l’ANSSI.`,
   objectifs:[
     `Élever le niveau de cybersécurité collectif européen.`,
     `Responsabiliser juridiquement les dirigeants (gouvernance engagée, formation obligatoire).`,
@@ -1371,10 +1579,10 @@ const DATA = [
     `<b>Mettre en place les 10 mesures minimales</b> : gestion des risques, gestion des incidents, continuité d’activité, sécurité de la supply chain, sécurité du cycle de vie, évaluation d’efficacité, cyberhygiène/formation, cryptographie, sécurité RH/contrôle d’accès, authentification forte.`,
     `<b>Mettre en place le processus de notification d’incident</b> : alerte précoce (24h), notification (72h), rapport final (1 mois) à l’autorité compétente.`,
     `<b>Former et engager les organes de direction</b> sur leur responsabilité personnelle.`,
-    `<b>Se préparer aux contrôles et sanctions</b> (jusqu’à 10 M€ ou 2 % du CA mondial pour les entités essentielles).`,
+    `<b>Se préparer aux contrôles et sanctions</b> (jusqu’à 10 M€ ou 2 % du CA mondial pour les entités essentielles, 7 M€ ou 1,4 % pour les entités importantes).`,
   ],
   vigilance:[
-    `Le calendrier de transposition varie selon les pays — à vérifier régulièrement l’état d’avancement légal en France, sans attendre le texte définitif pour se préparer.`,
+    `La loi française a été définitivement adoptée le 15 décembre 2026 mais ne fixe pas de délai général de mise en conformité : le calendrier précis (enregistrement auprès de l’ANSSI, délais de mise en conformité) dépendra des décrets d’application à venir — ne pas attendre leur publication pour commencer à se préparer.`,
     `La responsabilité personnelle des dirigeants change la donne : le RSSI doit outiller le Comex, pas seulement la DSI.`,
     `Le périmètre élargi peut inclure des sous-traitants/fournisseurs jusqu’alors hors radar.`,
     `Forte articulation nécessaire avec ISO 27001 et EBIOS RM — ne pas repartir de zéro.`,
@@ -1417,6 +1625,140 @@ const DATA = [
       livrables:[`Dossier de conformité NIS2`,`Rapport d’audit blanc`],
       acteurs:[`RSSI`,`Juridique`,`Direction`],
       risques:[`Calendrier de transposition française qui évolue sans que l’organisation ne s’actualise.`]},
+  ],
+},
+{
+  id:'dora', acronym:'DORA', name:`DORA — Résilience opérationnelle numérique du secteur financier (UE 2022/2554)`,
+  category:'conformite',
+  utilite:`Le règlement qui impose au secteur financier de prouver, tests à l’appui, qu’il encaisse un incident TIC majeur sans s’effondrer.`,
+  description:`Règlement européen applicable depuis le 17 janvier 2025, qui s’applique comme « lex specialis » au secteur financier (banques, assurances, entreprises d’investissement, prestataires crypto-actifs, et les prestataires tiers de services TIC critiques) : lorsqu’il s’applique, il prime sur NIS2 pour ces entités. Structuré en 5 piliers : gestion du risque TIC, gestion et notification des incidents TIC, tests de résilience opérationnelle numérique (dont les tests d’intrusion pilotés par la menace — TLPT — pour les entités désignées), gestion du risque lié aux prestataires TIC (registre d’informations, clauses contractuelles minimales, supervision directe des prestataires critiques), et partage d’informations entre pairs (seul pilier facultatif).`,
+  objectifs:[
+    `Garantir que le secteur financier reste opérationnel face à un incident TIC majeur, pas seulement qu’il soit « conforme sur le papier ».`,
+    `Harmoniser la gestion du risque numérique dans toute l’UE pour les entités financières.`,
+    `Encadrer juridiquement la dépendance aux prestataires TIC, cloud compris, jusqu’à la supervision directe des plus critiques.`,
+    `Tester réellement la résilience par des exercices (dont des tests d’intrusion grandeur nature) plutôt que par la seule documentation.`,
+  ],
+  etapes:[
+    `<b>Déterminer son assujettissement</b> : catégorie d’entité financière concernée (20 catégories à l’art. 2), et éligibilité au régime simplifié pour les plus petites structures.`,
+    `<b>Mettre en place le cadre de gestion du risque TIC</b> sous la responsabilité directe de l’organe de direction (formation incluse).`,
+    `<b>Construire le registre d’informations</b> sur tous les prestataires TIC et formaliser les clauses contractuelles minimales exigées (dont, pour les critiques, un plan de sortie).`,
+    `<b>Mettre en place la classification et la notification des incidents TIC</b> : alerte initiale sous 4h après classification (24h max après détection), rapport intermédiaire à 72h, rapport final à 1 mois.`,
+    `<b>Bâtir un programme de tests de résilience</b> proportionné, avec des tests d’intrusion pilotés par la menace (TLPT) au moins tous les 3 ans pour les entités désignées par leur autorité.`,
+    `<b>Articuler avec NIS2 et le RGPD</b> : DORA prime pour le risque TIC des entités financières, mais le RGPD reste applicable en parallèle (délai de notification distinct, 72h à la CNIL).`,
+  ],
+  vigilance:[
+    `DORA ne fixe pas lui-même les montants de sanctions pour les entités financières : ce sont les États membres qui doivent prévoir des sanctions « effectives, proportionnées et dissuasives » — à vérifier dans le droit national applicable.`,
+    `Pour les prestataires TIC critiques désignés, l’UE peut prononcer une astreinte journalière jusqu’à 1 % du chiffre d’affaires quotidien moyen mondial — un levier déjà utilisé (19 prestataires désignés fin 2025).`,
+    `Le registre d’informations sur les prestataires TIC (art. 28) est souvent sous-estimé en volume réel : il couvre toute la chaîne, pas seulement les contrats « cloud » évidents.`,
+    `Ne pas traiter DORA en silo réglementaire : il s’articule étroitement avec NIS2 (lex specialis), le RGPD (incidents à double notification) et un PAS renforcé pour les prestataires TIC critiques.`,
+  ],
+  diagram:{type:'matrix', columns:[
+    {header:'Gestion du risque TIC', items:['Cadre porté par l’organe de direction','Formation obligatoire des dirigeants']},
+    {header:'Incidents TIC', items:['Classification (majeur/non majeur)','Alerte 4h · intermédiaire 72h · final 1 mois']},
+    {header:'Tests de résilience', items:['Programme de tests proportionné','TLPT tous les 3 ans (entités désignées)']},
+    {header:'Risque prestataires TIC', items:['Registre d’informations','Clauses contractuelles minimales','Supervision directe des critiques']},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Qualification & cadrage', duree:'3 à 4 semaines', objectif:`Déterminer précisément le statut de l’entité et le régime applicable (standard ou simplifié).`,
+      jalons:[`Catégorie d’entité financière confirmée au regard de l’art. 2.`,`Éligibilité au régime simplifié vérifiée (petite taille, non interconnectée).`,`Périmètre des prestataires TIC concernés esquissé.`],
+      livrables:[`Note de qualification DORA`],
+      acteurs:[`RSSI`,`Direction des risques`,`Juridique`],
+      risques:[`Filiales ou activités connexes oubliées dans le périmètre.`]},
+    {phase:'Phase 1 — Cadre de gestion du risque TIC', duree:'2 à 4 mois', objectif:`Mettre en place la gouvernance et le cadre de gestion du risque TIC exigés par le règlement.`,
+      jalons:[`Organe de direction formé et formellement responsabilisé.`,`Cadre de gestion du risque TIC documenté et approuvé.`,`Articulation avec le SMSI ISO 27001 existant vérifiée.`],
+      livrables:[`Cadre de gestion du risque TIC`,`Preuve de formation des dirigeants`],
+      acteurs:[`RSSI`,`Direction`,`Risk management`],
+      risques:[`Cadre rédigé mais jamais réellement approuvé ni suivi par la direction.`]},
+    {phase:'Phase 2 — Registre des prestataires & clauses contractuelles', duree:'3 à 6 mois', objectif:`Construire le registre d’informations sur les prestataires TIC et sécuriser les contrats.`,
+      jalons:[`Registre d’informations constitué pour tous les prestataires TIC.`,`Clauses contractuelles minimales intégrées (dont plans de sortie pour les critiques).`,`Prestataires critiques identifiés et priorisés.`],
+      livrables:[`Registre d’informations (format RTS)`,`Avenants contractuels DORA`],
+      acteurs:[`RSSI`,`Achats`,`Juridique`],
+      risques:[`Registre incomplet, limité aux contrats « cloud » évidents.`]},
+    {phase:'Phase 3 — Notification des incidents TIC', duree:'4 à 6 semaines', objectif:`Être capable de classifier et notifier un incident TIC dans les délais réglementaires.`,
+      jalons:[`Procédure de classification des incidents (majeur/non majeur) formalisée.`,`Circuit de notification testé (4h / 24h / 72h / 1 mois).`,`Articulation avec les fiches réflexes incident et le RGPD vérifiée.`],
+      livrables:[`Procédure de notification d’incident TIC`],
+      acteurs:[`RSSI`,`SOC`,`Juridique`],
+      risques:[`Délai de 4 heures après classification intenable sans astreinte dédiée.`]},
+    {phase:'Phase 4 — Programme de tests de résilience', duree:'6 à 12 mois, puis continu', objectif:`Démontrer la résilience par des tests réels, dont le TLPT si l’entité est désignée.`,
+      jalons:[`Programme de tests proportionné défini et planifié.`,`Premier cycle de tests réalisé (vulnérabilités, scénarios, TLPT si applicable).`,`Plan de remédiation des écarts suivi.`],
+      livrables:[`Programme de tests de résilience`,`Rapport de TLPT (le cas échéant)`],
+      acteurs:[`RSSI`,`Équipes offensives (internes ou prestataires PASSI)`,`Direction`],
+      risques:[`Tests réalisés une fois puis jamais reconduits.`]},
+    {phase:'Phase 5 — Surveillance continue & articulation réglementaire', duree:'Continu', objectif:`Maintenir la conformité dans la durée et piloter l’articulation avec NIS2/RGPD.`,
+      jalons:[`Veille réglementaire active (RTS, décisions de l’autorité de supervision).`,`Revue périodique du registre de prestataires et du cadre de risque TIC.`,`Reporting régulier à la direction et aux risk managers.`],
+      livrables:[`Tableau de bord de conformité DORA`],
+      acteurs:[`RSSI`,`Risk management`,`Direction`],
+      risques:[`Silos entre les équipes DORA, NIS2 et RGPD qui dupliquent le travail au lieu de le mutualiser.`]},
+  ],
+},
+{
+  id:'ai-act', acronym:'AI Act', name:`AI Act — Règlement européen sur l’intelligence artificielle (UE 2024/1689)`,
+  category:'conformite',
+  utilite:`Encadrer le développement et l’usage de l’IA selon son niveau de risque, avec des obligations croissantes jusqu’à l’interdiction pure et simple des usages les plus dangereux.`,
+  description:`Règlement européen (UE) 2024/1689, modifié par le règlement « Digital Omnibus » (UE) 2026/1744, qui encadre la mise sur le marché et l’usage des systèmes d’IA selon une logique de risque à quatre niveaux. Les pratiques à <b>risque inacceptable</b> sont purement et simplement interdites : notation sociale généralisée, manipulation comportementale ciblant des vulnérabilités, certains usages biométriques ou de reconnaissance d’émotions. Les systèmes à <b>haut risque</b> (recrutement, notation de crédit, biométrie, infrastructures critiques, éducation...) restent autorisés mais sous des obligations lourdes : gestion des risques, gouvernance des données, supervision humaine, documentation technique et évaluation de conformité avant mise en service. Les systèmes à <b>risque limité</b> (chatbots, deepfakes) n’ont qu’une obligation de transparence envers l’utilisateur. Les usages à <b>risque minimal</b> — la grande majorité des usages actuels — restent non réglementés par le texte. S’applique de façon extraterritoriale : une entreprise hors UE est concernée dès lors que la sortie d’un système d’IA qu’elle fournit ou utilise est exploitée dans l’UE.`,
+  objectifs:[
+    `Protéger les droits fondamentaux et la sécurité face aux usages de l’IA les plus risqués.`,
+    `Donner un cadre de confiance clair aux fournisseurs et utilisateurs de systèmes d’IA.`,
+    `Imposer une gouvernance proportionnée au risque, de l’interdiction pure à la simple transparence.`,
+    `Favoriser une IA digne de confiance sans freiner l’innovation (bacs à sable réglementaires).`,
+  ],
+  etapes:[
+    `<b>Cartographier tous les systèmes et usages de l’IA</b> de l’organisation, y compris le « Shadow AI » (outils utilisés sans validation officielle).`,
+    `<b>Classifier chaque usage</b> selon les 4 niveaux de risque du règlement (inacceptable, haut risque, risque limité, minimal).`,
+    `<b>Arrêter immédiatement</b> tout usage relevant des pratiques interdites (art. 5).`,
+    `<b>Pour les systèmes à haut risque</b> : mettre en place un système de gestion des risques, une gouvernance des données et une supervision humaine documentée.`,
+    `<b>Constituer la documentation technique</b> et réaliser l’évaluation de conformité avant mise sur le marché ou mise en service.`,
+    `<b>Installer une gouvernance IA transverse</b> (RSSI, DPO, juridique, RH, métiers) — le sujet ne doit pas reposer sur un seul rôle.`,
+    `<b>Former et sensibiliser les collaborateurs</b> aux usages autorisés et aux bons réflexes (vérifier avant de diffuser un résultat d’IA).`,
+    `<b>Surveiller en continu</b> les systèmes déployés (post-market monitoring) et mettre à jour la classification à chaque évolution d’usage.`,
+  ],
+  vigilance:[
+    `Le RSSI ne doit pas porter seul la conformité IA : c’est un sujet transverse (sécurité, juridique, RH, métiers, direction) — il apporte la sécurité et la qualité des données, pas l’éthique ou la propriété intellectuelle à lui seul.`,
+    `Le « Shadow AI » (ChatGPT et autres outils utilisés sans validation) est souvent le premier risque réel, bien avant les systèmes à haut risque officiellement déployés — l’interdiction seule ne suffit pas, il faut encadrer pragmatiquement.`,
+    `Le calendrier a été revu par le règlement « Digital Omnibus » (UE 2026/1744) : vérifier systématiquement la date d’application exacte de chaque obligation avant de s’engager sur un planning, plutôt que de se fier à un calendrier mémorisé.`,
+    `Les sanctions sont substantielles (jusqu’à 35 M€ ou 7 % du chiffre d’affaires mondial pour les pratiques interdites, 15 M€ ou 3 % pour les autres manquements) — à intégrer dans l’analyse de risque au même titre que le RGPD.`,
+    `L’AI Act se superpose au RGPD sans le remplacer : un système d’IA qui traite des données personnelles (recrutement, scoring, profilage...) reste pleinement soumis au RGPD (base légale, minimisation, AIPD) en plus des exigences propres à l’AI Act. Ses exigences de robustesse et de cybersécurité (art. 15) recoupent directement les mesures déjà portées par le RSSI (durcissement, tests, supervision des accès) — l’AI Act, le RGPD et la cybersécurité du système d’information doivent être pilotés ensemble, pas en silos.`,
+  ],
+  diagram:{type:'matrix', columns:[
+    {header:'Risque inacceptable — interdit', items:[
+      'Notation sociale généralisée','Manipulation comportementale ciblant des vulnérabilités','Reconnaissance d’émotions au travail/à l’école','Deepfakes intimes ou pédopornographiques non consentis',
+    ]},
+    {header:'Haut risque — obligations lourdes', items:[
+      'Recrutement, évaluation RH','Notation de crédit, tarification assurance','Biométrie, infrastructures critiques','Éducation (admission, notation, examens)',
+    ]},
+    {header:'Risque limité — transparence', items:[
+      'Chatbots (informer l’utilisateur)','Deepfakes (marquage machine-readable)','Contenus générés par IA',
+    ]},
+    {header:'Risque minimal — non réglementé', items:[
+      'Filtres anti-spam','Jeux vidéo utilisant l’IA','La grande majorité des usages actuels',
+    ]},
+  ]},
+  roadmap:[
+    {phase:'Phase 0 — Cadrage & cartographie', duree:'1 à 2 mois', objectif:`Recenser tous les systèmes et usages d’IA de l’organisation et nommer un pilotage transverse.`,
+      jalons:[`Inventaire des systèmes et usages d’IA réalisé (dont Shadow AI).`,`Pilotage transverse désigné (RSSI, DPO, juridique, métiers).`,`Premier niveau de sensibilisation diffusé aux collaborateurs.`],
+      livrables:[`Registre des systèmes d’IA`,`Note de cadrage gouvernance IA`],
+      acteurs:[`RSSI`,`DPO`,`Direction juridique`,`Métiers`],
+      risques:[`Usages d’IA invisibles (Shadow AI) non recensés.`,`Sujet porté par un seul rôle, sans mandat transverse.`]},
+    {phase:'Phase 1 — Classification par niveau de risque', duree:'1 à 3 mois', objectif:`Qualifier chaque système ou usage selon les 4 niveaux de risque du règlement.`,
+      jalons:[`Chaque usage classé (inacceptable / haut risque / risque limité / minimal).`,`Pratiques interdites identifiées et arrêtées immédiatement.`,`Méthodologie de classification documentée et partagée.`],
+      livrables:[`Matrice de classification des usages IA`,`Décision d’arrêt pour les usages interdits`],
+      acteurs:[`RSSI`,`DPO`,`Métiers`,`Juridique`],
+      risques:[`Mauvaise qualification d’un usage à haut risque (sous-estimation).`,`Nouveaux usages non reclassés dans la durée.`]},
+    {phase:'Phase 2 — Mise en conformité des systèmes à haut risque', duree:'6 à 12 mois', objectif:`Déployer les obligations du règlement pour les systèmes qualifiés à haut risque.`,
+      jalons:[`Système de gestion des risques IA en place.`,`Gouvernance des données et supervision humaine documentées.`,`Documentation technique et évaluation de conformité réalisées.`],
+      livrables:[`Dossier de conformité par système à haut risque`,`Déclaration UE de conformité (le cas échéant)`],
+      acteurs:[`RSSI`,`Équipes data/IA`,`Qualité`,`Juridique`],
+      risques:[`Sous-estimation de la charge de mise en conformité.`,`Dépendance à des fournisseurs d’IA peu transparents sur leurs modèles.`]},
+    {phase:'Phase 3 — Gouvernance, sensibilisation & politique IA', duree:'3 à 6 mois, en parallèle', objectif:`Installer une gouvernance IA pérenne et une politique d’usage claire pour l’ensemble des collaborateurs.`,
+      jalons:[`Politique d’usage de l’IA publiée (outils autorisés, données, bons réflexes).`,`Comité de gouvernance IA opérationnel.`,`Programme de sensibilisation déployé.`],
+      livrables:[`Politique IA interne`,`Support de sensibilisation`],
+      acteurs:[`DPO`,`RSSI`,`RH`,`Communication interne`],
+      risques:[`Politique perçue comme un frein et contournée (retour du Shadow AI).`,`Essoufflement du comité de gouvernance après le lancement.`]},
+    {phase:'Phase 4 — Surveillance continue & mise à jour', duree:'Continu', objectif:`Maintenir la conformité dans la durée face à l’évolution des usages, des modèles et du calendrier réglementaire.`,
+      jalons:[`Veille réglementaire active sur les évolutions (dont les ajustements type « Digital Omnibus »).`,`Reclassification des usages à chaque évolution significative.`,`Revue périodique de la gouvernance IA.`],
+      livrables:[`Registre des systèmes d’IA tenu à jour`,`Rapport périodique à la direction`],
+      acteurs:[`RSSI`,`DPO`,`Comité de gouvernance IA`],
+      risques:[`Dérive d’usage non détectée (un système évolue vers un cas à haut risque).`,`Calendrier réglementaire mal suivi (dates d’application repoussées ou avancées).`]},
   ],
 },
 {
@@ -1603,10 +1945,8 @@ const DATA = [
 ];
 
 const SUGGESTIONS = [
-  {name:'CIS Controls v8', why:'Complément terrain de ISO 27002', desc:`18 contrôles priorisés, très concrets et opérationnels — excellent pour transformer une politique en actions techniques mesurables (IG1/IG2/IG3 selon la maturité).`},
   {name:'ISO 22301 (PCA/BCM)', why:'Continuité d’activité', desc:`Système de management de la continuité d’activité — complète EBIOS RM, ISO 27001 et le guide de gestion de crise cyber ANSSI sur le volet résilience face aux scénarios de crise majeurs.`},
   {name:'SOC 2', why:'Exigence clients SaaS/cloud', desc:`Référentiel américain (AICPA) très demandé par les clients de solutions SaaS — critères de confiance (sécurité, disponibilité, confidentialité, intégrité, vie privée).`},
-  {name:'DORA', why:'Résilience numérique finance (UE)', desc:`Règlement européen de résilience opérationnelle numérique pour le secteur financier — gestion des risques TIC, tests de résilience, surveillance des prestataires critiques.`},
   {name:'PASSI / PDIS / PRIS (ANSSI)', why:'Qualifications des prestataires de sécurité', desc:`Référentiels d’exigences ANSSI pour qualifier les prestataires d’audit (PASSI), de détection d’incidents (PDIS) et de réponse à incident (PRIS) — utile pour sourcer des prestataires de confiance en cas de crise ou d’audit.`},
   {name:'Homologation de sécurité (ANSSI/DINUM)', why:'Décision formelle d’acceptation du risque', desc:`Démarche par laquelle une autorité accepte formellement les risques résiduels d’un système d’information — souvent exigée réglementairement (secteur public, OIV/OSE), complète ISO 27005/EBIOS RM.`},
   {name:'COSO / COSO ERM', why:'Dialogue avec l’audit interne et les risk managers', desc:`Cadre de contrôle interne et de gestion des risques d’entreprise — langage commun utile pour dialoguer avec les fonctions audit interne, finance et gestion des risques globaux.`},
@@ -1661,6 +2001,7 @@ const REFLEXES = [
     `Mener un retour d’expérience complet et mettre à jour les plans de crise et fiches réflexes.`,
   ],
   source:`Guide ANSSI « Attaques par rançongiciels, tous concernés » ; fiche réflexe Cybermalveillance.gouv.fr (ACYMA) — cyber.gouv.fr`,
+  relatedNorms:['gestion-crise-cyber','ebios-rm','nis2','hygiene-informatique'],
 },
 {
   id:'phishing', name:`Hameçonnage (phishing)`,
@@ -1704,6 +2045,7 @@ const REFLEXES = [
     `Documenter l’incident et mettre à jour les indicateurs de compromission.`,
   ],
   source:`CERT-FR / ANSSI — bonnes pratiques de réaction au hameçonnage — cyber.gouv.fr`,
+  relatedNorms:['mitre-attack','hygiene-informatique','rgpd','nist-csf'],
 },
 {
   id:'infostealer', name:`Compromission par infostealer`,
@@ -1744,6 +2086,7 @@ const REFLEXES = [
     `Sensibiliser sur les risques des logiciels non maîtrisés (cracks, extensions non vérifiées).`,
   ],
   source:`CERT-FR, fiches réflexes CERTFR-2026-RFX-001/002 « Compromission par Infostealer » — cert.cyber.gouv.fr`,
+  relatedNorms:['mitre-attack','hygiene-informatique','ebios-rm'],
 },
 {
   id:'equipement-bordure', name:`Compromission d’un équipement de bordure réseau`,
@@ -1785,6 +2128,7 @@ const REFLEXES = [
     `Revoir l’exposition minimale nécessaire sur Internet (durcissement, restriction d’accès par IP).`,
   ],
   source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-001/002 « Compromission d’un équipement de bordure réseau » — cert.cyber.gouv.fr`,
+  relatedNorms:['hygiene-informatique','secnumcloud','nis2'],
 },
 {
   id:'tenant-cloud', name:`Compromission d’un tenant cloud (Microsoft 365 / Azure)`,
@@ -1825,6 +2169,7 @@ const REFLEXES = [
     `Revoir la politique de consentement aux applications tierces (OAuth).`,
   ],
   source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-003/004 « Compromission d’un tenant Azure » — cert.cyber.gouv.fr`,
+  relatedNorms:['secnumcloud','rgpd','nist-csf'],
 },
 {
   id:'compromission-tiers', name:`Compromission d’un tiers (fournisseur ou prestataire)`,
@@ -1865,6 +2210,7 @@ const REFLEXES = [
     `Mettre à jour la cartographie de la chaîne d’approvisionnement.`,
   ],
   source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-005/006 « Compromission d’un Tiers » — cert.cyber.gouv.fr`,
+  relatedNorms:['pas','nis2','dora','rgpd'],
 },
 {
   id:'fuite-donnees', name:`Fuite de données`,
@@ -1905,45 +2251,77 @@ const REFLEXES = [
     `Communiquer de façon transparente et maîtrisée selon le plan de communication de crise.`,
   ],
   source:`CERT-FR, fiches réflexes CERTFR-2025-RFX-007/008 « Fuite de données » — cert.cyber.gouv.fr ; articles 33-34 du RGPD`,
+  relatedNorms:['rgpd','dpo','nis2'],
 },
+];
+
+/* =========================================================================
+   CALENDRIER RÉGLEMENTAIRE CONSOLIDÉ
+   ========================================================================= */
+const REGULATORY_TIMELINE = [
+  {sortKey:'2022-12-27', dateLabel:'27 déc. 2022', title:`Adoption de la directive NIS2 (UE 2022/2555) au niveau européen`, normId:'nis2', status:'passe', desc:`Point de départ du cycle de transposition dans les 27 États membres.`},
+  {sortKey:'2022-12-27b', dateLabel:'27 déc. 2022', title:`Adoption du règlement DORA (UE 2022/2554)`, normId:'dora', status:'passe', desc:`Entrée en vigueur du règlement, avec une application différée au 17 janvier 2025.`},
+  {sortKey:'2024-10-17', dateLabel:'17 oct. 2024', title:`Délai initial de transposition de NIS2 — dépassé par la majorité des États membres`, normId:'nis2', status:'passe', desc:`La France, comme de nombreux États membres, n’a transposé la directive qu’après ce délai.`},
+  {sortKey:'2025-01-17', dateLabel:'17 janv. 2025', title:`DORA devient pleinement applicable`, normId:'dora', status:'passe', desc:`Toutes les entités financières concernées (banques, assurances, prestataires TIC…) doivent être en conformité à cette date.`},
+  {sortKey:'2025-02-02', dateLabel:'2 fév. 2025', title:`AI Act — entrée en application des interdictions (pratiques à risque inacceptable)`, normId:'ai-act', status:'passe', desc:`Notation sociale généralisée, manipulation comportementale ciblée, certains usages biométriques… interdits depuis cette date.`},
+  {sortKey:'2025-08-02', dateLabel:'2 août 2025', title:`AI Act — obligations applicables aux modèles d’IA à usage général (GPAI)`, normId:'ai-act', status:'passe', desc:`Gouvernance, documentation technique et transparence exigées des fournisseurs de GPAI.`},
+  {sortKey:'2025-11-18', dateLabel:'18 nov. 2025', title:`DORA — désignation des premiers prestataires TIC critiques (19 prestataires)`, normId:'dora', status:'passe', desc:`Début de la supervision directe de ces prestataires par les autorités européennes de surveillance.`},
+  {sortKey:'2026-08-02', dateLabel:'2 août 2026', title:`AI Act — application générale de l’art. 50 (obligations de transparence)`, normId:'ai-act', status:'passe', desc:`Information des utilisateurs pour les systèmes à risque limité (chatbots, deepfakes…).`},
+  {sortKey:'2026-12-02', dateLabel:'2 déc. 2026', title:`AI Act — nouvelles interdictions : deepfakes intimes non consentis, matériel CSAM généré par IA`, normId:'ai-act', status:'passe', desc:`Extension du périmètre des pratiques interdites par le règlement « Digital Omnibus ».`},
+  {sortKey:'2026-12-15', dateLabel:'15 déc. 2026', title:`France — adoption définitive de la loi de transposition NIS2 / REC / DORA`, normId:'nis2', status:'passe', desc:`Adoptée par l’Assemblée nationale (230 voix contre 58) puis le Sénat (342 voix contre 1). En attente de promulgation et de publication au Journal officiel.`},
+  {sortKey:'2026-12-16', dateLabel:'À venir — date non fixée', title:`France — décrets d’application NIS2 (enregistrement ANSSI, délais de mise en conformité)`, normId:'nis2', status:'incertain', desc:`Les décrets en Conseil d’État, après avis de la CNIL, fixeront les modalités précises et le calendrier réel de mise en conformité pour les quelque 15 000 entités concernées.`},
+  {sortKey:'2027-12-02', dateLabel:'2 déc. 2027', title:`AI Act — obligations haut risque Annexe III applicables (reporté par le Digital Omnibus)`, normId:'ai-act', status:'a-venir', desc:`Systèmes de recrutement, notation de crédit, biométrie, infrastructures critiques, éducation…`},
+  {sortKey:'2028-08-02', dateLabel:'2 août 2028', title:`AI Act — obligations haut risque Annexe I applicables (reporté)`, normId:'ai-act', status:'a-venir', desc:`Produits intégrant de l’IA déjà soumis à une législation sectorielle européenne (jouets, machines, dispositifs médicaux…).`},
+  {sortKey:'2030-08-02', dateLabel:'2 août 2030 au plus tard', title:`AI Act — systèmes à haut risque utilisés par des autorités publiques`, normId:'ai-act', status:'a-venir', desc:`Échéance la plus tardive prévue par le règlement.`},
+  {sortKey:'zzzz-continu', dateLabel:'Continu (tous les 3 ans)', title:`DORA — tests d’intrusion pilotés par la menace (TLPT)`, normId:'dora', status:'a-venir', desc:`Pour les entités désignées par leur autorité de supervision — pas un jalon ponctuel mais une obligation récurrente.`},
 ];
 
 /* =========================================================================
    TABLEAU DE CORRESPONDANCE — vue pédagogique inter-référentiels
    ========================================================================= */
 const CORRESPONDANCE = {
-  frameworks:['COBIT','ISO 27001','ISO 27002','NIST CSF 2.0','EBIOS RM','MITRE ATT&CK','RGPD / DPO','NIS2','Hygiène ANSSI'],
+  frameworks:['COBIT','ISO 27001','ISO 27002','NIST CSF 2.0','EBIOS RM','MITRE ATT&CK','RGPD / DPO','NIS2','Hygiène ANSSI','AI Act','PAS'],
   rows:[
     {domain:`Gouvernance & pilotage`, cells:[
       `EDM — Évaluer, Orienter, Surveiller`,`Clause 5 — Leadership & politique SSI`,`Contrôles organisationnels (5.1-5.4)`,
-      `Fonction Govern (GV)`,`Atelier 1 — Cadrage`,`—`,`Gouvernance & accountability`,`Responsabilité des organes de direction`,`Direction impliquée, politique de sécurité`]},
+      `Fonction Govern (GV)`,`Atelier 1 — Cadrage`,`—`,`Gouvernance & accountability`,`Responsabilité des organes de direction`,`Direction impliquée, politique de sécurité`,
+      `Gouvernance IA transverse (rôles fournisseur/déployeur)`,`Clause de gouvernance sécurité imposée au prestataire`]},
     {domain:`Gestion des risques`, cells:[
       `APO12 — Gérer les risques`,`Clause 6 — Appréciation des risques`,`Renvoi à ISO 27005`,
-      `Fonction Identify (ID)`,`Méthode complète (5 ateliers)`,`Alimente l’atelier 4 (scénarios)`,`AIPD (analyse d’impact)`,`Analyse de risques obligatoire`,`Connaître le système d’information`]},
+      `Fonction Identify (ID)`,`Méthode complète (5 ateliers)`,`Alimente l’atelier 4 (scénarios)`,`AIPD (analyse d’impact)`,`Analyse de risques obligatoire`,`Connaître le système d’information`,
+      `Classification par niveau de risque (art. 6)`,`Exigences dérivées de l’analyse de risques du périmètre externalisé`]},
     {domain:`Identités & accès`, cells:[
       `DSS05 — Gérer les services de sécurité`,`Annexe A — thème technologique`,`Contrôles 5.15-5.18, 8.2-8.5`,
-      `Protect (PR.AA)`,`Mesure du socle de sécurité`,`Accès initial, élévation de privilèges`,`Contrôle d’accès aux données`,`Authentification forte (MFA)`,`Authentifier (mesures 5-13)`]},
+      `Protect (PR.AA)`,`Mesure du socle de sécurité`,`Accès initial, élévation de privilèges`,`Contrôle d’accès aux données`,`Authentification forte (MFA)`,`Authentifier (mesures 5-13)`,
+      `—`,`Engagements sur la gestion des accès logiques du prestataire`]},
     {domain:`Protection des données / vie privée`, cells:[
       `APO14 — Gérer les données`,`Contrôle 5.34 — Vie privée`,`Contrôle 5.34`,
-      `Protect (PR.DS)`,`Valeurs métier sensibles (atelier 1)`,`Exfiltration (tactique)`,`Cœur du référentiel`,`Articulation avec le RGPD`,`—`]},
+      `Protect (PR.DS)`,`Valeurs métier sensibles (atelier 1)`,`Exfiltration (tactique)`,`Cœur du référentiel`,`Articulation avec le RGPD`,`—`,
+      `Art. 10 — gouvernance des données d’entraînement`,`Clauses RGPD art. 28 intégrées (sous-traitance)`]},
     {domain:`Sécurité des tiers / supply chain`, cells:[
       `APO10 — Gérer les fournisseurs`,`Contrôles 5.19-5.23`,`Relations fournisseurs (5.19-5.23)`,
-      `Govern (GV.SC)`,`Atelier 3 — Écosystème`,`Compromission de la chaîne d’appro.`,`Clauses sous-traitants (art. 28)`,`Exigence explicite (mesure minimale)`,`—`]},
+      `Govern (GV.SC)`,`Atelier 3 — Écosystème`,`Compromission de la chaîne d’appro.`,`Clauses sous-traitants (art. 28)`,`Exigence explicite (mesure minimale)`,`—`,
+      `Obligations distinctes fournisseur vs déployeur`,`Cœur du dispositif — formalise les exigences envers le prestataire`]},
     {domain:`Détection & réponse aux incidents`, cells:[
       `DSS02/DSS03 — Incidents & problèmes`,`Contrôles 5.24-5.28`,`Gestion des incidents (5.24-5.28)`,
-      `Fonctions Detect & Respond`,`Scénarios opérationnels (atelier 4)`,`Cœur du référentiel (TTP)`,`Notification de violation (72h)`,`Notification 24h / 72h / 1 mois`,`Superviser, administrer`]},
+      `Fonctions Detect & Respond`,`Scénarios opérationnels (atelier 4)`,`Cœur du référentiel (TTP)`,`Notification de violation (72h)`,`Notification 24h / 72h / 1 mois`,`Superviser, administrer`,
+      `Signalement des incidents graves (modèles à risque systémique)`,`Clauses de notification d’incident et d’astreinte prestataire`]},
     {domain:`Continuité d’activité`, cells:[
       `DSS04 — Gérer la continuité`,`Contrôles 5.29-5.30`,`Continuité de la sécurité (5.29-5.30)`,
-      `Fonction Recover (RC)`,`Événements redoutés (atelier 1)`,`Impact (tactique)`,`—`,`Mesure minimale (PCA)`,`Sauvegardes, résilience`]},
+      `Fonction Recover (RC)`,`Événements redoutés (atelier 1)`,`Impact (tactique)`,`—`,`Mesure minimale (PCA)`,`Sauvegardes, résilience`,
+      `—`,`Engagements de continuité de service (PCA prestataire)`]},
     {domain:`Sensibilisation & facteur humain`, cells:[
       `APO07 — Gérer les ressources humaines`,`Contrôles 6.1-6.8 (thème personnes)`,`Thème Personnes (8 mesures)`,
-      `Govern (GV.RR), Protect (PR.AT)`,`Facteur humain dans les scénarios`,`Hameçonnage (accès initial)`,`Sensibilisation privacy by design`,`Cyberhygiène & formation`,`Sensibiliser (mesures 1-4)`]},
+      `Govern (GV.RR), Protect (PR.AT)`,`Facteur humain dans les scénarios`,`Hameçonnage (accès initial)`,`Sensibilisation privacy by design`,`Cyberhygiène & formation`,`Sensibiliser (mesures 1-4)`,
+      `Supervision humaine obligatoire (systèmes à haut risque)`,`Engagements RH du prestataire (habilitations, sensibilisation)`]},
     {domain:`Cryptographie & protection technique`, cells:[
       `APO03/BAI — Architecture & solutions`,`Contrôles 8.24-8.26`,`Cryptographie (8.24-8.26)`,
-      `Protect (PR.DS)`,`Mesures du socle de sécurité`,`Évasion de défense`,`Mesure recommandée (art. 32)`,`Cryptographie — mesure minimale`,`Sécuriser postes et réseau`]},
+      `Protect (PR.DS)`,`Mesures du socle de sécurité`,`Évasion de défense`,`Mesure recommandée (art. 32)`,`Cryptographie — mesure minimale`,`Sécuriser postes et réseau`,
+      `Exigences de robustesse et cybersécurité (art. 15)`,`Mesures techniques exigées du prestataire (chiffrement, réseau)`]},
     {domain:`Conformité & audit`, cells:[
       `MEA — Surveiller, Évaluer, auditer`,`Clause 9 — Évaluation des performances`,`Revue de conformité (5.35-5.36)`,
-      `Profils actuel/cible, Tiers`,`Atelier 5 — Suivi du traitement`,`Purple team / validation`,`Audit de conformité DPO`,`Préparation aux contrôles`,`Réévaluation périodique du score`]},
+      `Profils actuel/cible, Tiers`,`Atelier 5 — Suivi du traitement`,`Purple team / validation`,`Audit de conformité DPO`,`Préparation aux contrôles`,`Réévaluation périodique du score`,
+      `Évaluation de conformité, marquage CE, registre UE`,`Droit d’audit du donneur d’ordres, preuves exigées`]},
   ],
 };
 
@@ -2093,10 +2471,19 @@ function renderNav(){
     <div class="nav-item" data-route="correspondances" data-search="tableau de correspondance matrice referentiels">
       <span class="nav-dot"></span><span class="nav-item-label">Tableau de correspondance</span>
     </div>
+    <div class="nav-item" data-route="calendrier-reglementaire" data-search="calendrier reglementaire echeances dates nis2 ai act dora">
+      <span class="nav-dot"></span><span class="nav-item-label">Calendrier réglementaire</span>
+    </div>
+    <div class="nav-item" data-route="registre-risques" data-search="registre de risques ebios rm scenarios probabilite impact">
+      <span class="nav-dot"></span><span class="nav-item-label">Registre de risques</span>
+    </div>
+    <div class="nav-item" data-route="rapport-pilotage" data-search="rapport de pilotage consolide comex reporting avancement">
+      <span class="nav-dot"></span><span class="nav-item-label">Rapport de pilotage</span>
+    </div>
   </div>`;
   html += `<div class="nav-group" data-group="suggestions">
     <div class="nav-group-label">Pistes complémentaires</div>
-    <div class="nav-item" data-route="suggestions" data-search="suggestions propositions cis controls iso 22301 soc2 dora">
+    <div class="nav-item" data-route="suggestions" data-search="suggestions propositions iso 22301 soc2 passi homologation coso">
       <span class="nav-dot"></span><span class="nav-item-label">Suggestions</span>
     </div>
   </div>`;
@@ -2499,6 +2886,17 @@ function renderReflexe(r){
         <h3><span class="ic">${ICONS.steps}</span>Remédiation &amp; retour d’expérience</h3>
         <ol class="steps">${r.remediation.map(s=>`<li>${s}</li>`).join('')}</ol>
       </div>
+
+      ${(r.relatedNorms && r.relatedNorms.length) ? `
+      <div class="block">
+        <h3><span class="ic">${ICONS.compass}</span>Normes &amp; méthodologies liées</h3>
+        <p class="block-desc" style="margin-bottom:12px;">Pour muscler durablement la prévention et la réponse face à ce type d’incident.</p>
+        <div class="escalade-row">${r.relatedNorms.map(id=>{
+          const d = DATA.find(x=>x.id===id);
+          if(!d) return '';
+          return `<div class="norm-link-chip" data-route="${d.id}">${ICONS.arrow}<span>${d.acronym}</span></div>`;
+        }).join('')}</div>
+      </div>` : ''}
     </div>
 
     <div class="rfx-source">Source : ${r.source}</div>
@@ -2598,6 +2996,214 @@ function renderGlossaireTechnique(){
   `;
 }
 
+function renderCalendrier(){
+  const items = [...REGULATORY_TIMELINE].sort((a,b)=> a.sortKey<b.sortKey?-1:a.sortKey>b.sortKey?1:0);
+  const statusMeta = {
+    'passe':{label:'Déjà applicable', color:'var(--ok)'},
+    'a-venir':{label:'Date fixée à venir', color:'var(--warn)'},
+    'incertain':{label:'Calendrier incertain', color:'var(--crit)'},
+  };
+  const rows = items.map(it=>{
+    const sm = statusMeta[it.status] || statusMeta['a-venir'];
+    const d = DATA.find(x=>x.id===it.normId);
+    return `
+    <div class="cal-item">
+      <div class="cal-dot" style="background:${sm.color}"></div>
+      <div class="cal-date">${it.dateLabel}</div>
+      <div class="cal-title">${it.title} <span class="cal-pill" style="background:${sm.color}22;color:${sm.color};border:1px solid ${sm.color}55;">${sm.label}</span></div>
+      <div class="cal-desc">${it.desc}</div>
+      ${d ? `<div class="norm-link-chip" data-route="${d.id}" style="display:inline-flex;">${ICONS.arrow}<span>${d.acronym}</span></div>` : ''}
+    </div>`;
+  }).join('');
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Calendrier réglementaire</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Outil de pilotage</div>
+      <h1 class="page-title">Calendrier réglementaire consolidé</h1>
+      <p class="page-lede">Les échéances dures (déjà applicables, à venir à date fixe, ou encore incertaines) de NIS2, DORA et de l’AI Act, sur une même frise — pour anticiper sans attendre le dernier texte définitif.</p>
+    </div>
+    <div class="cal-legend">
+      <span><span class="sw" style="background:var(--ok)"></span>Déjà applicable</span>
+      <span><span class="sw" style="background:var(--warn)"></span>Date fixée à venir</span>
+      <span><span class="sw" style="background:var(--crit)"></span>Calendrier incertain</span>
+    </div>
+    <div class="block">
+      <div class="cal-list">${rows}</div>
+    </div>
+  `;
+}
+
+function renderRegistreRisques(editId){
+  const risks = getRisks();
+  const editing = editId ? risks.find(r=>r.id===editId) : null;
+
+  const rows = risks.length ? risks.map(r=>{
+    const lvl = riskLevel(r.probabilite, r.impact);
+    const st = riskStatusOf(r.statut);
+    return `<tr>
+      <td><b>${esc(r.nom)}</b>${r.description?`<div style="color:var(--text-faint);font-size:11.5px;margin-top:3px;">${esc(r.description)}</div>`:''}</td>
+      <td>${esc(r.atelier)}</td>
+      <td style="text-align:center;">${esc(r.probabilite)}</td>
+      <td style="text-align:center;">${esc(r.impact)}</td>
+      <td><span style="color:${lvl.color};font-family:var(--font-display);font-weight:600;">${lvl.label}</span></td>
+      <td><span class="card-status-pill" style="background:${st.color}22;color:${st.color};border:1px solid ${st.color}55;"><span class="dot" style="background:${st.color}"></span>${st.label}</span></td>
+      <td>${r.mesures?esc(r.mesures):'—'}</td>
+      <td style="white-space:nowrap;">
+        <button type="button" class="copy-btn" data-risk-edit="${r.id}" style="padding:5px 10px;">Modifier</button>
+        <button type="button" class="copy-btn" data-risk-delete="${r.id}" style="padding:5px 10px;color:var(--crit);">Supprimer</button>
+      </td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--text-faint);padding:26px;">Aucun risque enregistré pour l’instant — ajoutez votre premier scénario ci-dessous.</td></tr>`;
+
+  const formTitle = editing ? 'Modifier le scénario de risque' : 'Ajouter un scénario de risque';
+
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Registre de risques</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Outil de pilotage</div>
+      <h1 class="page-title">Registre de risques — EBIOS RM</h1>
+      <p class="page-lede">Vos propres scénarios de risque, structurés selon la logique des ateliers EBIOS RM, pour garder une vision vivante du risque réel — pas seulement de la conformité documentaire. Les données sont conservées dans ce navigateur.</p>
+    </div>
+
+    <div class="block" style="margin-bottom:22px;">
+      <h3><span class="ic">${ICONS.grid}</span>Scénarios enregistrés (${risks.length})</h3>
+      <div class="corr-wrap">
+        <table class="corr risk-table">
+          <thead><tr><th>Scénario</th><th>Atelier EBIOS RM</th><th>Proba.</th><th>Impact</th><th>Niveau</th><th>Statut</th><th>Mesures associées</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="block" id="risk-form-block">
+      <h3><span class="ic">${ICONS.target}</span>${formTitle}</h3>
+      <form id="risk-form">
+        <input type="hidden" name="id" value="${editing?editing.id:''}">
+        <div class="risk-form-grid">
+          <label>Nom du scénario
+            <input type="text" name="nom" required value="${editing?esc(editing.nom):''}" placeholder="Ex. Compromission du tiers de paie">
+          </label>
+          <label>Atelier EBIOS RM concerné
+            <select name="atelier">${EBIOS_ATELIERS.map(a=>`<option ${editing&&editing.atelier===a?'selected':''}>${a}</option>`).join('')}</select>
+          </label>
+          <label>Probabilité (1 = rare — 4 = quasi certain)
+            <select name="probabilite">${[1,2,3,4].map(n=>`<option value="${n}" ${editing&&Number(editing.probabilite)===n?'selected':''}>${n}</option>`).join('')}</select>
+          </label>
+          <label>Impact (1 = mineur — 4 = critique)
+            <select name="impact">${[1,2,3,4].map(n=>`<option value="${n}" ${editing&&Number(editing.impact)===n?'selected':''}>${n}</option>`).join('')}</select>
+          </label>
+          <label>Statut
+            <select name="statut">${RISK_STATUSES.map(s=>`<option value="${s.key}" ${editing&&editing.statut===s.key?'selected':''}>${s.label}</option>`).join('')}</select>
+          </label>
+        </div>
+        <label class="risk-form-full">Description du scénario
+          <textarea name="description" rows="2" placeholder="Source de risque, objectif visé, chemin d’attaque…">${editing?esc(editing.description||''):''}</textarea>
+        </label>
+        <label class="risk-form-full">Mesures associées
+          <textarea name="mesures" rows="2" placeholder="Mesures déjà en place ou prévues, référentiels mobilisés (ISO 27001, NIS2…)">${editing?esc(editing.mesures||''):''}</textarea>
+        </label>
+        <div class="risk-form-actions">
+          <button type="submit" class="copy-btn" style="background:var(--accent);color:#0a0e17;border-color:var(--accent);">${editing?'Enregistrer les modifications':'Ajouter le scénario'}</button>
+          ${editing?`<button type="button" class="copy-btn" id="risk-cancel-edit">Annuler</button>`:''}
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+function computeRapportRows(){
+  return DATA.map(d=>{
+    const status = statusOf(getStatus(d.id));
+    const prog = computeNormProgress(d);
+    const cat = (CATEGORIES.find(c=>c.key===d.category)||{}).label || d.category;
+    return {d, status, prog, cat};
+  });
+}
+
+function buildRapportText(){
+  const rows = computeRapportRows();
+  const lines = [];
+  lines.push('RAPPORT DE PILOTAGE CONSOLIDÉ — CYBERSECURITY FRAME');
+  lines.push('Vérifié en '+LAST_REVIEW);
+  lines.push('');
+  const byStatus = {};
+  rows.forEach(r=>{ byStatus[r.status.key] = (byStatus[r.status.key]||0)+1; });
+  lines.push('RÉPARTITION PAR STATUT');
+  STATUSES.forEach(s=>lines.push('- '+s.label+' : '+(byStatus[s.key]||0)));
+  lines.push('');
+  lines.push('DÉTAIL PAR RÉFÉRENTIEL');
+  rows.forEach(r=>{
+    const progTxt = r.prog.total ? `${r.prog.checked}/${r.prog.total} jalons (${r.prog.pct}%)` : 'pas de feuille de route jalonnée';
+    lines.push(`- ${r.d.acronym} [${r.cat}] — statut : ${r.status.label} — avancement : ${progTxt}`);
+  });
+  const risks = getRisks();
+  if(risks.length){
+    lines.push('');
+    lines.push('REGISTRE DE RISQUES — SYNTHÈSE');
+    risks.forEach(r=>{
+      const lvl = riskLevel(r.probabilite, r.impact);
+      lines.push(`- ${r.nom} (${r.atelier}) — niveau : ${lvl.label} — statut : ${riskStatusOf(r.statut).label}`);
+    });
+  }
+  lines.push('');
+  lines.push('Généré depuis le centre de pilotage Cybersecurity Frame.');
+  return lines.join('\n');
+}
+
+function renderRapportPilotage(){
+  const rows = computeRapportRows();
+  const total = rows.length;
+  const audited = rows.filter(r=>r.status.key==='audite').length;
+  const enCours = rows.filter(r=>r.status.key==='en-cours' || r.status.key==='deploye').length;
+  const nonDemarre = rows.filter(r=>r.status.key==='non-demarre').length;
+  const avgPct = (()=>{ const withRm = rows.filter(r=>r.prog.total); if(!withRm.length) return null; return Math.round(withRm.reduce((s,r)=>s+r.prog.pct,0)/withRm.length); })();
+  const risks = getRisks();
+  const riskEleves = risks.filter(r=>riskLevel(r.probabilite,r.impact).label==='Élevé').length;
+
+  const lines = rows.map(r=>{
+    const pct = r.prog.total ? r.prog.pct : null;
+    return `
+    <div class="rapport-row">
+      <div>
+        <div class="rapport-name">${r.d.acronym}</div>
+        <div class="rapport-cat">${r.cat}</div>
+      </div>
+      <div><span class="card-status-pill" style="background:${r.status.color}22;color:${r.status.color};border:1px solid ${r.status.color}55;"><span class="dot" style="background:${r.status.color}"></span>${r.status.label}</span></div>
+      <div>
+        ${pct!==null ? `<div class="rapport-bar"><div class="rapport-bar-fill" style="width:${pct}%;background:${pct===100?'var(--ok)':'var(--accent)'}"></div></div><div style="font-size:11px;color:var(--text-faint);margin-top:4px;">${r.prog.checked}/${r.prog.total} jalons (${pct}%)</div>` : `<div style="font-size:11px;color:var(--text-faint);">—</div>`}
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="crumb"><a data-route="dashboard">Vue d’ensemble</a> <span>/</span> <span>Rapport de pilotage</span></div>
+    <div class="page-head">
+      <div class="page-kicker">Outil de pilotage</div>
+      <h1 class="page-title">Rapport de pilotage consolidé</h1>
+      <p class="page-lede">Une vue agrégée, prête pour le Comex : statut et avancement de chaque référentiel, synthèse du registre de risques. Imprimable (Ctrl/Cmd + P) ou copiable en texte brut.</p>
+      <div class="page-meta-row">
+        <div class="freshness">${ICONS.clock} Vérifié en ${LAST_REVIEW}</div>
+        <button class="copy-btn" id="rapport-copy-btn">${ICONS.copy} Copier le rapport</button>
+        <span class="print-hint">Astuce : Ctrl/Cmd + P pour l’imprimer proprement.</span>
+      </div>
+    </div>
+
+    <div class="rapport-stats">
+      <div class="rapport-stat"><b>${total}</b><span>Référentiels suivis</span></div>
+      <div class="rapport-stat"><b style="color:var(--ok)">${audited}</b><span>Audités / certifiés</span></div>
+      <div class="rapport-stat"><b style="color:var(--warn)">${enCours}</b><span>En cours / déployés</span></div>
+      <div class="rapport-stat"><b style="color:var(--crit)">${nonDemarre}</b><span>Non démarrés</span></div>
+      <div class="rapport-stat"><b>${avgPct!==null?avgPct+'%':'—'}</b><span>Avancement jalons (moy.)</span></div>
+      <div class="rapport-stat"><b style="color:${riskEleves?'var(--crit)':'var(--ok)'}">${riskEleves}</b><span>Risques de niveau élevé</span></div>
+    </div>
+
+    <div class="block">
+      <h3><span class="ic">${ICONS.grid}</span>Avancement par référentiel</h3>
+      ${lines}
+    </div>
+  `;
+}
+
 /* =========================================================================
    ROUTER
    ========================================================================= */
@@ -2607,6 +3213,9 @@ function currentRoute(){
   if(h==='suggestions') return 'suggestions';
   if(h==='correspondances') return 'correspondances';
   if(h==='glossaire-technique') return 'glossaire-technique';
+  if(h==='calendrier-reglementaire') return 'calendrier-reglementaire';
+  if(h==='registre-risques') return 'registre-risques';
+  if(h==='rapport-pilotage') return 'rapport-pilotage';
   if(h.startsWith('rfx-') && REFLEXES.find(r=>'rfx-'+r.id===h)) return h;
   if(DATA.find(d=>d.id===h)) return h;
   return 'dashboard';
@@ -2614,11 +3223,15 @@ function currentRoute(){
 
 function render(){
   const route = currentRoute();
+  if(route!=='registre-risques') riskEditId = null;
   const root = document.getElementById('view-root');
   if(route==='dashboard') root.innerHTML = renderDashboard();
   else if(route==='suggestions') root.innerHTML = renderSuggestions();
   else if(route==='correspondances') root.innerHTML = renderCorrespondance();
   else if(route==='glossaire-technique') root.innerHTML = renderGlossaireTechnique();
+  else if(route==='calendrier-reglementaire') root.innerHTML = renderCalendrier();
+  else if(route==='registre-risques') root.innerHTML = renderRegistreRisques(riskEditId);
+  else if(route==='rapport-pilotage') root.innerHTML = renderRapportPilotage();
   else if(route.startsWith('rfx-')) root.innerHTML = renderReflexe(REFLEXES.find(r=>'rfx-'+r.id===route));
   else root.innerHTML = renderDetail(DATA.find(d=>d.id===route));
 
@@ -2647,7 +3260,7 @@ function render(){
       updateRoadmapProgress(root);
     });
   });
-  root.querySelectorAll('.copy-btn').forEach(el=>{
+  root.querySelectorAll('.copy-btn[data-kind]').forEach(el=>{
     el.addEventListener('click', ()=>{
       const text = el.dataset.kind==='rfx'
         ? buildReflexeText(REFLEXES.find(r=>r.id===el.dataset.id))
@@ -2658,6 +3271,60 @@ function render(){
       try{ navigator.clipboard.writeText(text).then(ok, fail); } catch(e){ fail(); }
     });
   });
+  const riskForm = document.getElementById('risk-form');
+  if(riskForm){
+    riskForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      const fd = new FormData(riskForm);
+      const id = fd.get('id') || 'risk_'+Date.now()+'_'+Math.round(Math.random()*1e6);
+      const entry = {
+        id,
+        nom: (fd.get('nom')||'').toString().trim(),
+        atelier: fd.get('atelier'),
+        probabilite: Number(fd.get('probabilite'))||1,
+        impact: Number(fd.get('impact'))||1,
+        statut: fd.get('statut'),
+        description: (fd.get('description')||'').toString().trim(),
+        mesures: (fd.get('mesures')||'').toString().trim(),
+      };
+      if(!entry.nom) return;
+      const risks = getRisks();
+      const idx = risks.findIndex(r=>r.id===id);
+      if(idx>-1) risks[idx] = entry; else risks.push(entry);
+      saveRisks(risks);
+      riskEditId = null;
+      render();
+    });
+  }
+  root.querySelectorAll('[data-risk-edit]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      riskEditId = el.dataset.riskEdit;
+      render();
+      document.getElementById('risk-form-block')?.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  root.querySelectorAll('[data-risk-delete]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const risks = getRisks();
+      const target = risks.find(r=>r.id===el.dataset.riskDelete);
+      if(target && !confirm('Supprimer le scénario « '+target.nom+' » du registre de risques ?')) return;
+      saveRisks(risks.filter(r=>r.id!==el.dataset.riskDelete));
+      if(riskEditId===el.dataset.riskDelete) riskEditId = null;
+      render();
+    });
+  });
+  const riskCancel = document.getElementById('risk-cancel-edit');
+  if(riskCancel) riskCancel.addEventListener('click', ()=>{ riskEditId = null; render(); });
+  const rapportCopyBtn = document.getElementById('rapport-copy-btn');
+  if(rapportCopyBtn){
+    rapportCopyBtn.addEventListener('click', ()=>{
+      const text = buildRapportText();
+      const original = rapportCopyBtn.innerHTML;
+      const ok = ()=>{ rapportCopyBtn.innerHTML = '✓ Copié'; setTimeout(()=>{ rapportCopyBtn.innerHTML = original; }, 1800); };
+      const fail = ()=>{ rapportCopyBtn.innerHTML = 'Copie indisponible'; setTimeout(()=>{ rapportCopyBtn.innerHTML = original; }, 1800); };
+      try{ navigator.clipboard.writeText(text).then(ok, fail); } catch(e){ fail(); }
+    });
+  }
   updateRoadmapProgress(root);
   setActiveNav(route);
   window.scrollTo(0,0);
